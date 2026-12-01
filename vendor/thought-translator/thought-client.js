@@ -57,6 +57,8 @@
   const A_EXP = 'aria-expanded';
   const A_RDY = 'data-op-zh-ready';
   const A_PND = 'data-op-zh-pending';
+  const A_SKL = 'data-op-zh-skel';
+  const A_SEG = 'data-op-zh-seg';
   const A_FLD = 'data-op-zh-failed';
   const A_FBK = 'data-op-zh-fallback';
   const A_SIG = 'data-op-zh-sig';
@@ -73,6 +75,7 @@
   const C_ET = 'ag-prism-thought-error-text';
   const C_RT = 'ag-prism-thought-retry-btn';
   const C_PH = 'ag-prism-thought-pending-hint';
+  const C_SG = 'ag-prism-thought-seg';
   const C_CK = 'ag-prism-thought-chunk';
   const C_TRG = 'ag-prism-thought-trigger-badge';
   const C_TRC = 'ag-prism-thought-trunc-badge';
@@ -404,7 +407,7 @@ let wokeAny = false;
 for (const [btn, rec] of Array.from(trackedStreamingTriggers.entries())) {
 if (!isConn(btn) || now - rec.at > 300000) { untrackStreamingTrigger(btn); continue; }
 if (!isTriggerStreaming(btn)) { untrackStreamingTrigger(btn); wokeAny = true; }
-else { const panel = nextSib(btn); if (panel) { const stp = quickPanelStamp(panel); if (stp !== rec.stp) { rec.stp = stp; rec.lastMut = now; } } }
+else { const panel = nextSib(btn); if (panel) { const stp = quickPanelStamp(panel); if (stp !== rec.stp) { rec.stp = stp; rec.lastMut = now; if (ga(btn, A_EXP) === 'true') maybeTranslateStreamingBlocks(panel); } } }
 }
 if (wokeAny) scheduleScan(25);
 if (trackedStreamingTriggers.size > 0 && currentMode !== 'off' && !isDocHiddenOrSleep()) { streamingWatchTimer = setTimeout(checkTrackedStreamingTriggers, 480); streamingWatchTimer?.unref?.(); }
@@ -1164,8 +1167,6 @@ trackedWaitPanels.delete(panel);
     }
   }
 
-  const KIND_IDX = { machine: 7, ai: 8, streaming: 9, settling: 10 };
-
   function refreshAllOverlayLocaleStrings() {
     const t = getClientPack();
     qsa(SEL_OVERLAY).forEach((ov) => {
@@ -1196,9 +1197,6 @@ trackedWaitPanels.delete(panel);
           stc(findChildByClass(errBar, C_ET), getFailureErrorText(r, t));
           stc(findChildByClass(errBar, C_RT), t[6]);
         }
-        const ph = findChildByClass(body, C_PH);
-        const ki = ph && KIND_IDX[ga(ph, 'data-pending-kind')];
-        if (ki) stc(ph, t[ki]);
       }
     });
     qsa(`.${C_TRG}`).forEach((badge) => {
@@ -1217,10 +1215,11 @@ trackedWaitPanels.delete(panel);
     });
   }
 
-  const PANEL_CLEAN_ATTRS = [A_RDY, A_PND, A_FLD, A_FBK, A_SIG, A_SRW, A_MRW, A_BIL, A_PNL];
+  const PANEL_CLEAN_ATTRS = [A_RDY, A_PND, A_SKL, A_SEG, A_FLD, A_FBK, A_SIG, A_SRW, A_MRW, A_BIL, A_PNL];
 
   function cleanOverlayKeepRaw(panel) {
     if (!panel) return;
+    restoreSegState(panel, true);
     claimPanelEntry(panel, null);
     clearPanelStreamState(panel);
     unlockHeight(panel);
@@ -2156,6 +2155,223 @@ trackedWaitPanels.delete(panel);
     if (rb) { rb.hidden = !isReady; if (rb[K_ST]) rb[K_ST].display = isReady ? '' : 'none'; rb.disabled = false; rb.title = t[4]; sa(rb, 'aria-label', t[4]); }
   }
 
+  const SKEL_W = [94, 86, 92, 78, 89, 82, 95, 84, 90, 80, 88, 76];
+  const panelSegStates = new WeakMap();
+
+  function createSkeletonEl(doc, lines, kind = '') {
+    const hint = markNoTr(ce(doc, 'span', C_PH));
+    sa(hint, 'aria-hidden', 'true');
+    if (kind) sa(hint, 'data-pending-kind', kind);
+    const n = Math.max(1, Math.min(12, lines || 3));
+    for (let i = 0; i < n; i++) {
+      const sp = ap(hint, ce(doc, 'span'));
+      if (sp[K_ST]) {
+        sp[K_ST].width = `${i === n - 1 ? (n === 1 ? 68 : 54) : SKEL_W[i % SKEL_W.length]}%`;
+        if (typeof sp[K_ST].setProperty === 'function') sp[K_ST].setProperty('--ag-prism-skel-d', `${(i * 0.08).toFixed(2)}s`);
+      }
+    }
+    return hint;
+  }
+
+  function estimateLinesFromEl(el, fallbackText = '') {
+    const h = el && typeof el.offsetHeight === 'number' ? el.offsetHeight : 0;
+    if (h > 16) return Math.max(1, Math.min(12, Math.round((h - 4) / 19)));
+    const len = String(fallbackText || '').trim().length;
+    return len > 0 ? Math.max(1, Math.min(8, Math.ceil(len / 56))) : 3;
+  }
+
+  function getRawBlockEls(panel) {
+    if (!panel || !panel[K_CN]) return [];
+    let cur = panel;
+    for (let d = 0; d < 3; d++) {
+      const kids = [];
+      const cn = cur[K_CN] || [];
+      for (let i = 0; i < cn.length; i++) {
+        const c = cn[i];
+        if (!c || c.nodeType !== 1 || isOverlayOrIgnoredElement(c)) continue;
+        kids.push(c);
+      }
+      if (kids.length === 1 && String(kids[0].tagName || '').toUpperCase() === 'DIV') {
+        cur = kids[0];
+        continue;
+      }
+      return kids.filter((k) => String(tc(k) || '').trim().length > 0);
+    }
+    return [];
+  }
+
+  function restoreSegState(panel, clearMap = true) {
+    if (!panel) return;
+    const segSt = panelSegStates.get(panel);
+    if (segSt) {
+      segSt.hiddenEls.forEach((el) => { if (el && el[K_ST] && el[K_ST].display === 'none') el[K_ST].display = ''; });
+      segSt.hiddenEls.clear();
+      if (clearMap) { segSt.closed = true; panelSegStates.delete(panel); }
+    }
+    ra(panel, A_SEG);
+  }
+
+  function renderSegOverlay(panel, segSt, revealKey = '') {
+    if (!panel || !segSt || segSt.closed || !segSt.order.length) return;
+    const ov = ensureOverlayShell(panel);
+    ra(ov, 'data-failed');
+    sa(ov, 'data-pending', '1');
+    syncOverlayBadges(ov, panel, false, false);
+    const body = findChildByClass(ov, C_BD);
+    if (!body) return;
+    const doc = docOf(panel);
+    const fm = ensurePanelFileMap(panel);
+    const showRaw = currentViewMode === 'bilingual' || ga(panel, A_SRW) === '1';
+    for (let i = 0; i < segSt.order.length; i++) {
+      const k = segSt.order[i];
+      const it = segSt.items.get(k);
+      if (!it || it.status === 'failed') continue;
+      if (it.el && it.el[K_ST]) {
+        if (showRaw) { if (it.el[K_ST].display === 'none') it.el[K_ST].display = ''; }
+        else { it.el[K_ST].display = 'none'; segSt.hiddenEls.add(it.el); }
+      }
+      if (!it.dom || !isConn(it.dom)) {
+        it.dom = ce(doc, 'div', C_SG);
+        sa(it.dom, 'data-seg-k', k);
+        ap(body, it.dom);
+        it.rendered = '';
+      }
+      if (it.status === 'pending' && it.rendered !== 'pending') {
+        clearEl(it.dom);
+        ra(it.dom, 'data-reveal');
+        ap(it.dom, createSkeletonEl(doc, it.lines, 'seg'));
+        it.rendered = 'pending';
+      } else if (it.status === 'done' && it.rendered !== it.zh) {
+        clearEl(it.dom);
+        renderSafeMarkdownDom(it.dom, it.zh, fm, panel, null);
+        if (k === revealKey && !isMotionOff()) sa(it.dom, 'data-reveal', '1');
+        it.rendered = it.zh;
+      }
+    }
+    sa(panel, A_SEG, '1');
+    sa(panel, A_PND, '1');
+  }
+
+  function queueSegBlock(panel, segSt, el, raw, onDone) {
+    const reqLang = currentLang || resolveActiveLang();
+    const key = computeSkelBody(raw);
+    if (!key) return null;
+    const existing = segSt.items.get(key);
+    if (existing) { existing.el = el; return existing; }
+    const br = getBridge();
+    if (!br || typeof br.translateStream !== 'function') return null;
+    const lines = estimateLinesFromEl(el, raw);
+    const it = { txt: raw, zh: '', status: 'pending', lines, el, dom: null, rendered: '', eng: '' };
+    segSt.items.set(key, it);
+    segSt.order.push(key);
+    const cached = findCachedByBody(key, currentMode);
+    if (cached) {
+      it.zh = cached;
+      it.status = 'done';
+      it.eng = currentMode === 'machine' ? 'machine' : 'ai';
+      renderSegOverlay(panel, segSt, key);
+      if (onDone) onDone();
+      return it;
+    }
+    renderSegOverlay(panel, segSt);
+    const requestId = `op_seg_${nowMs().toString(36)}_${++reqSeq}`;
+    br.translateStream({ text: raw, mode: currentMode, priority: 1, requestId, force: false, bypassCache: false, targetLang: reqLang })
+      .then((res) => {
+        if (segSt.closed || currentMode === 'off' || !isConn(panel) || ga(panel, A_RDY) === '1') return;
+        if (res && res.ok && typeof res.text === 'string' && res.text.trim()) {
+          it.zh = res.text.trim();
+          it.status = 'done';
+          it.eng = res.engine === 'machine-fallback' || res.fallback ? 'machine-fallback' : res.engine || (currentMode === 'machine' ? 'machine' : 'ai');
+          const fbBase = it.eng === 'machine-fallback' || currentMode === 'machine' ? 'mt' : activeStyleTag || 'ai_technical';
+          putMemCache(res.key || `${withLangSuffix(fbBase, reqLang)}${key}`, it.zh, true);
+          renderSegOverlay(panel, segSt, key);
+        } else {
+          it.status = 'failed';
+          if (it.el && it.el[K_ST] && it.el[K_ST].display === 'none') it.el[K_ST].display = '';
+          if (it.dom) { it.dom.remove(); it.dom = null; }
+        }
+        if (onDone) onDone();
+        else if (segSt.fin) segSt.fin();
+      })
+      .catch(() => {
+        if (segSt.closed) return;
+        it.status = 'failed';
+        if (it.el && it.el[K_ST] && it.el[K_ST].display === 'none') it.el[K_ST].display = '';
+        if (it.dom) { it.dom.remove(); it.dom = null; }
+        if (onDone) onDone();
+        else if (segSt.fin) segSt.fin();
+      });
+    return it;
+  }
+
+  function maybeTranslateStreamingBlocks(panel) {
+    if (!panel || currentMode === 'off' || ga(panel, A_RDY) === '1') return;
+    const els = getRawBlockEls(panel);
+    if (els.length < 2) return;
+    const reqLang = currentLang || resolveActiveLang();
+    let segSt = panelSegStates.get(panel);
+    if (!segSt || segSt.closed) {
+      segSt = { items: new Map(), hiddenEls: new Set(), order: [], closed: false, fin: null };
+      panelSegStates.set(panel, segSt);
+    }
+    for (let i = 0; i < els.length - 1; i++) {
+      const raw = normalizeTextKey(tc(els[i]));
+      if (raw.length < 8 || isAlreadyTargetLang(raw, reqLang)) continue;
+      queueSegBlock(panel, segSt, els[i], raw, null);
+    }
+  }
+
+  function tryFinalizeSegTranslation(panel, rawText, mode, sig, skelBody, truncInfo) {
+    const segSt = panel && panelSegStates.get(panel);
+    if (!segSt || segSt.closed || !segSt.order.length) return false;
+    const els = getRawBlockEls(panel);
+    if (!els.length) return false;
+    const reqLang = currentLang || resolveActiveLang();
+    const checkCommit = () => {
+      if (segSt.closed || currentMode === 'off' || !isConn(panel) || ga(panel, A_RDY) === '1') return;
+      const parts = [];
+      let anyPending = false;
+      let anyFailed = false;
+      let eng = mode === 'machine' ? 'machine' : 'ai';
+      for (let i = 0; i < els.length; i++) {
+        const raw = normalizeTextKey(tc(els[i]));
+        if (!raw) continue;
+        if (isAlreadyTargetLang(raw, reqLang) || raw.length < 8) { parts.push(raw); continue; }
+        const it = segSt.items.get(computeSkelBody(raw));
+        if (!it || it.status === 'pending') { anyPending = true; break; }
+        if (it.status === 'failed') { anyFailed = true; break; }
+        if (it.eng === 'machine-fallback') eng = 'machine-fallback';
+        parts.push(it.zh);
+      }
+      if (anyPending) return;
+      if (anyFailed || !parts.length) {
+        restoreSegState(panel, true);
+        startOrJoinTranslation(panel, rawText, mode, sig, `sig${skelBody}`, true, { force: true });
+        return;
+      }
+      const fullZh = parts.join('\n\n');
+      const fbBase = eng === 'machine-fallback' || mode === 'machine' ? 'mt' : activeStyleTag || 'ai_technical';
+      putMemCache(`${withLangSuffix(fbBase, reqLang)}${skelBody}`, fullZh, true);
+      restoreSegState(panel, true);
+      renderTranslatedText(panel, fullZh, false, sig, eng, { truncInfo });
+    };
+    segSt.fin = checkCommit;
+    for (let i = 0; i < els.length; i++) {
+      const raw = normalizeTextKey(tc(els[i]));
+      if (!raw || raw.length < 8 || isAlreadyTargetLang(raw, reqLang)) continue;
+      const key = computeSkelBody(raw);
+      const ex = segSt.items.get(key);
+      if (!ex) queueSegBlock(panel, segSt, els[i], raw, checkCommit);
+      else if (ex.status === 'pending') {
+        // Attach finish check by polling on next done via wrapper
+        const prevFin = segSt.fin;
+        segSt.fin = () => { if (prevFin && prevFin !== checkCommit) prevFin(); checkCommit(); };
+      }
+    }
+    checkCommit();
+    return true;
+  }
+
   function renderPendingState(panel, message, pendingKind = '') {
     if (!panel) return;
     clearTriggerStatusBadge(panel);
@@ -2165,6 +2381,25 @@ trackedWaitPanels.delete(panel);
       if (rb) rb.disabled = true;
       return;
     }
+    const pm = panelMeta.get(panel);
+    if (pm && pm.ds && pendingKind !== 'force') {
+      ra(panel, A_SKL);
+      return;
+    }
+    if (pendingKind === 'streaming' || pendingKind === 'settling') {
+      if (panelSegStates.has(panel)) {
+        sa(panel, A_PND, '1');
+        ra(panel, A_RDY);
+        return;
+      }
+      clearPanelStreamState(panel);
+      if (existingOv && ga(existingOv, 'data-pending') === '1') existingOv.remove();
+      ra(panel, A_SKL);
+      sa(panel, A_PND, '1');
+      ra(panel, A_RDY);
+      return;
+    }
+    const lines = estimateLinesFromEl(panel, extractRawEnglishText(panel));
     clearPanelStreamState(panel);
     const ov = ensureOverlayShell(panel);
     sa(ov, 'data-pending', '1');
@@ -2175,22 +2410,27 @@ trackedWaitPanels.delete(panel);
     const body = findChildByClass(ov, C_BD);
     if (body) {
       ra(body, 'data-raw-zh');
+      ra(body, 'data-reveal');
       let hint = findChildByClass(body, C_PH);
       if (!hint) {
         clearEl(body);
-        hint = ap(body, markNoTr(ce(docOf(panel), 'span', C_PH)));
+        hint = ap(body, createSkeletonEl(docOf(panel), lines, pendingKind));
+      } else if (pendingKind) {
+        sa(hint, 'data-pending-kind', pendingKind);
       }
-      if (pendingKind) sa(hint, 'data-pending-kind', pendingKind);
-      if (tc(hint) !== message) stc(hint, message);
     }
     sa(panel, A_PND, '1');
+    sa(panel, A_SKL, '1');
     ra(panel, A_RDY);
+    applyPanelViewMode(panel);
   }
 
   function clearPendingKeepRaw(panel) {
     if (!panel || ga(panel, A_RDY) === '1') return;
+    restoreSegState(panel, true);
     unlockHeight(panel);
     ra(panel, A_PND);
+    ra(panel, A_SKL);
     const ov = findDirectOverlay(panel);
     if (ov && ga(ov, 'data-pending') === '1') {
       ov.remove();
@@ -2200,9 +2440,11 @@ trackedWaitPanels.delete(panel);
 
   function renderFailedState(panel, rawText, mode, sig, errInfo = null) {
     if (!panel) return;
+    restoreSegState(panel, true);
     clearPanelStreamState(panel);
     unlockHeight(panel);
     ra(panel, A_PND);
+    ra(panel, A_SKL);
 
     const failRec = getSigFailureMeta(sig);
     const reason = (errInfo && errInfo.reason) || (failRec && failRec.r) || 'generic';
@@ -2254,13 +2496,18 @@ trackedWaitPanels.delete(panel);
 
   function renderTranslatedText(panel, text, isPartial, sig, engine = '', streamOpts = null) {
     if (!panel || typeof text !== 'string' || !text) return;
+    restoreSegState(panel, true);
     clearTriggerStatusBadge(panel);
     const ov = ensureOverlayShell(panel);
+    const wasPending = ga(panel, A_SKL) === '1' || ga(ov, 'data-pending') === '1';
     ra(ov, 'data-pending');
     ra(ov, 'data-failed');
     ra(panel, A_FLD);
+    ra(panel, A_SKL);
     const body = findChildByClass(ov, C_BD);
     if (!body) return;
+    if (!isPartial && wasPending && !isMotionOff()) sa(body, 'data-reveal', '1');
+    else if (isPartial) ra(body, 'data-reveal');
 
     const isFallback = engine === 'machine-fallback';
     const steadyPartial =
@@ -2422,6 +2669,10 @@ trackedWaitPanels.delete(panel);
       failedSigs.delete(sig);
     }
 
+    if (!force && panel && expanded && tryFinalizeSegTranslation(panel, rawText, mode, sig, skelBody, truncInfo)) {
+      return;
+    }
+
     const br = getBridge();
     if (!br || typeof br.translateStream !== 'function') return;
 
@@ -2476,6 +2727,7 @@ trackedWaitPanels.delete(panel);
       entry.pp = '';
       for (const p of entry.ps) {
         if (verifyPanel(p)) {
+          if (ga(p, A_RDY) === '1' && ga(p, A_SIG) && ga(p, A_SIG) !== sig) continue;
           if (isFirstChunk) clearPanelStreamState(p);
           renderTranslatedText(p, trimmed, true, null, '', streamOpts);
         }
@@ -2537,38 +2789,21 @@ trackedWaitPanels.delete(panel);
           return;
         }
 
-        const highThroughput = backlog > 128;
-        const rem = (highThroughput ? STREAM_FLUSH_MS : 30) - (now - entry.pa);
-        if (entry.pa > 0 && !entry.dn && rem > 0) {
-          entry.pSk = (entry.pSk || 0) + 1;
-          if ((highThroughput || entry.pSk >= 2) && typeof setTimeout === 'function' && rem > 6) {
-            entry.pSk = 0;
-            entry.pTm = setTimeout(() => {
-              entry.pTm = null;
-              if (!entry.x && currentMode !== 'off') ensurePacerLoop();
-            }, Math.ceil(highThroughput ? rem : rem - 2));
-            entry.pTm?.unref?.();
-          } else {
-            entry.pRaf = raf(stepPacer);
-          }
-          return;
-        }
-        entry.pSk = 0;
-
+        const highThroughput = backlog > 400;
         if (highThroughput) {
           entry.cy = 0;
           entry.pa = now;
           entry.sh = target;
         } else {
-          const dt = entry.pa > 0 ? Math.min(80, Math.max(8, now - entry.pa)) : 16.67;
+          const dt = entry.pa > 0 ? Math.min(50, Math.max(4, now - entry.pa)) : 16.67;
           const basePerFrame = entry.dn
-            ? Math.max(3.2, backlog / 6.2)
-            : backlog > 48
-            ? Math.max(3.0, backlog / 9.5)
-            : Math.max(1.25, backlog / 11.5);
+            ? Math.max(3.5, backlog / 5.5)
+            : backlog > 64
+            ? Math.max(3.0, backlog / 7.5)
+            : Math.max(1.5, backlog / 9.0);
 
           entry.cy += basePerFrame * (dt / 16.67);
-          const minChunk = backlog === 1 || entry.dn || now - entry.pa >= 26 ? 1 : 2;
+          const minChunk = backlog === 1 || entry.dn ? 1 : 2;
           if (entry.cy < minChunk) {
             entry.pRaf = raf(stepPacer);
             return;
@@ -2832,8 +3067,8 @@ trackedWaitPanels.delete(panel);
  panelMeta.set(panel, meta);
  clearPanelWaitTimer(panel);
  trackStreamingTrigger(btn, panel);
- if (alreadyStreamingPending) return;
- if (expanded && !isHiddenByAncestor(btn, panel)) renderPendingState(panel, getClientPack()[9], 'streaming');
+ if (alreadyStreamingPending) { if (expanded && !isHiddenByAncestor(btn, panel)) maybeTranslateStreamingBlocks(panel); return; }
+ if (expanded && !isHiddenByAncestor(btn, panel)) { renderPendingState(panel, getClientPack()[9], 'streaming'); maybeTranslateStreamingBlocks(panel); }
  return;
  }
  untrackStreamingTrigger(btn);

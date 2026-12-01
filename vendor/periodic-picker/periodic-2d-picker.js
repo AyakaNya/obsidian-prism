@@ -11,7 +11,7 @@
 
   var HOLD_RING_MS = 110, HOLD_OPEN_MS = 420, HOLD_DRIFT_SQ = 144;
   var SUP_CLICK_MS = 650, SUP_TRAIL_MS = 260, SHORT_VP_H = 360, NARROW_W = 620, XS_W = 480, LOCK_GUARD_MS = 280;
-  var THEME_ATTRS = ['data-ag-cs-palette', 'data-ag-cs-theme', 'data-theme', 'data-ag-cs-light-preset', 'data-ag-cs-accent', 'data-ag-cs-corners', 'data-ag-cs-motion', 'data-ag-cs-perf-mode', 'data-ag-cs-ignore-rm', 'data-ag-cs-lang', 'class'];
+  var THEME_ATTRS = ['data-ag-cs-palette', 'data-ag-cs-theme', 'data-theme', 'data-ag-cs-light-preset', 'data-ag-cs-accent', 'data-ag-cs-corners', 'data-ag-cs-motion', 'data-ag-cs-perf-mode', 'data-ag-cs-ignore-rm', 'data-ag-cs-lang', 'data-ag-cs-chuanban', 'class'];
 
   function resolveSibling(rt, key, reqPath) {
     var hs = [rt, typeof globalThis === 'object' ? globalThis : null, typeof window === 'object' ? window : null];
@@ -293,15 +293,18 @@
       var trig = btn || br.findFallbackModelTrigger(doc);
       if (isLock(trig)) return false;
       anchorBtn = trig || null; sty.ensureStyles(doc); hydrate(anchorBtn); hovZ = null; hovAux = null;
-      var reviving = Boolean(!view && closingView && sy.isConn(doc, closingView.rootEl));
+      var wantFlat2d = Boolean(isFn(sy.isChuanbanPaperOn) && sy.isChuanbanPaperOn(doc) && isFn(sy.createChuanbanFlat2dView));
+      var reviving = Boolean(!view && closingView && Boolean(closingView.isFlat2d) === wantFlat2d && sy.isConn(doc, closingView.rootEl));
       if (reviving) {
         if (closeTm) { clrT(closeTm); closeTm = 0; }
         view = closingView; closingView = null;
       } else {
         flushClosing();
+        if (view && Boolean(view.isFlat2d) !== wantFlat2d) { view.destroy(); view = null; }
         if (!view) {
-          view = vw.createPeriodic2dView({
-            doc: doc, root: rt, catalog: cat, styleApi: sty,
+          var createFn = wantFlat2d ? sy.createChuanbanFlat2dView : vw.createPeriodic2dView;
+          view = createFn({
+            doc: doc, root: rt, catalog: cat, styleApi: sty, viewApi: vw,
             callbacks: {
               onElementHover: function (z) { if (hovZ !== z || hovAux !== null) { hovZ = z; hovAux = null; syncView(); } },
               onAuxHover: function (i) { if (hovAux !== i || hovZ !== null) { hovAux = i; hovZ = null; syncView(); } },
@@ -311,12 +314,18 @@
           });
         }
       }
-      var m = sy.resolveHost(doc, br, anchorBtn);
+      var m = wantFlat2d ? { host: doc.body || doc.documentElement, inFlow: false } : sy.resolveHost(doc, br, anchorBtn);
       if (!m.host) return false;
       /* Read geometry first, then batch all DOM mutations offline before a single appendChild (0 getComputedStyle reflow) */
       readDims(m.host);
       var freshMount = view.rootEl.parentNode !== m.host;
       view.rootEl.setAttribute('data-in-flow', m.inFlow ? '1' : '0');
+      if (wantFlat2d) {
+        view.rootEl.setAttribute('data-flat-2d', '1');
+        if (isFn(view.positionPopover)) view.positionPopover(anchorBtn);
+      } else {
+        view.rootEl.removeAttribute('data-flat-2d');
+      }
       view.rootEl.removeAttribute('data-closing');
       if (view.setPrismReflect) view.setPrismReflect(true);
       syncView();
@@ -515,12 +524,13 @@
     function onResize() {
       if (hold) cancelHold(false);
       if (!view || dead) return;
-      if (!reqRaf) { readDims(view.rootEl.parentElement); syncView(); if (view.refreshCursor) view.refreshCursor(true); return; }
+      if (!reqRaf) { readDims(view.rootEl.parentElement); if (isFn(view.positionPopover)) view.positionPopover(anchorBtn); syncView(); if (view.refreshCursor) view.refreshCursor(true); return; }
       if (resizeRaf) return;
       resizeRaf = reqRaf(function () {
         resizeRaf = 0;
         if (dead || !view) return;
         readDims(view.rootEl.parentElement);
+        if (isFn(view.positionPopover)) view.positionPopover(anchorBtn);
         syncView();
         if (view && view.refreshCursor) view.refreshCursor(true);
       });
@@ -530,7 +540,18 @@
       if (dead || curMode === 'off') return;
       sty.invalidateComputedThemeCache(doc);
       syncBadges();
-      if (view) { readDims(view.rootEl.parentElement); syncView(); }
+      if (view) {
+        var wantFlat = Boolean(isFn(sy.isChuanbanPaperOn) && sy.isChuanbanPaperOn(doc) && isFn(sy.createChuanbanFlat2dView));
+        if (Boolean(view.isFlat2d) !== wantFlat) {
+          var prevBtn = anchorBtn;
+          close(true);
+          open(prevBtn);
+          return;
+        }
+        readDims(view.rootEl.parentElement);
+        if (isFn(view.positionPopover)) view.positionPopover(anchorBtn);
+        syncView();
+      }
     }
 
     function watchTheme() {

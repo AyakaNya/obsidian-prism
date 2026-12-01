@@ -299,7 +299,7 @@
       dragon: decPal('#d7dfef;s95a1c2;o1e1936;Oc6cce6;qbfbde6;Qe2e1f7;Uedf1fc;Ta3a5d6;X818ab2', SH),
       whale: decPal('#4e6fff;s3450cf;o141413;O4e6fff;q86a2ff;Qc7d6ff;Ue5f0ff;Ta8cbff;X38bdf8', SH),
       lechat: decPal('#ff7a1a;sd94e14;o141413;Off7a1a;qff9824;Qffe49e;Uffb82e;T241c19;X3d2b24', SH),
-      zicheng: decPal('#f7f5f0;sc8c2ba;oeab308;X2563eb;Of7f5f0;qe2dcd3;Qf5f2ec;Uffffff;T8f867c', SH),
+      zicheng: decPal('#f7f5f0;sf2b5c4;oeab308;X2563eb;Of7f5f0;qf8d7e0;Qfdf0f4;Uffffff;Te57392', SH),
       cowboy: decPal('#d97757;sbf684c;o141413;H8b5e3c;Ra6744e;hrgba(20, 20, 19, 0.18)'),
       shades: decPal('#e0896b;sc16f53;o141413;G141413;g6d778a;wffffff;hrgba(20, 20, 19, 0.18)'),
       wizard: decPal('#8a74cf;s6a56aa;o141413;M5c4b9e;ye8b64a;bcfe3ee;hrgba(20, 20, 19, 0.18)'),
@@ -2188,7 +2188,7 @@
       const hiDescEl = hiRow ? qs(hiRow, '[data-k="d"]') : null;
       if (hiDescEl) {
         const hiModeNow = effVal('hostLocalization', l);
-        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN');
+        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN' && l !== 'zh-TW');
         let extZhActive = false;
         if (hiDisabledNow) {
           try {

@@ -858,7 +858,7 @@
     ],
     setHostI18nTitle: [
       '界面汉化（内置简体中文）',
-      '介面漢化（內建簡體中文）',
+      '介面漢化（內建繁體中文）',
       'Host UI Localization (zh-CN)',
       'ホストUI簡体字化 (zh-CN)',
       '호스트 UI 중국어 간체화 (zh-CN)',
@@ -868,7 +868,7 @@
     ],
     setHostI18nDesc: [
       '自动：简中时启用 Prism 汉化并礼让外部插件；开启：强制启用内置简中；关闭：还原宿主原生英文并温和压制外部界面汉化覆盖（不修改宿主安装包）。',
-      '自動：簡中時啟用 Prism 漢化並禮讓外部外掛；開啟：強制啟用內建簡中；關閉：還原宿主原生英文並溫和壓制外部介面漢化覆蓋（不修改宿主安裝包）。',
+      '自動：中文時啟用 Prism 漢化並禮讓外部外掛；開啟：強制啟用內建漢化；關閉：還原宿主原生英文並溫和壓制外部介面漢化覆蓋（不修改宿主安裝包）。',
       'Auto: zh-CN only & yields to external plugins; On: force built-in zh-CN; Off: restore native English UI & gently suppress external UI localization overlays without modifying the host package.',
       '自動：簡体字UI時のみ有効化し外部翻訳へ譲歩；オン：内蔵簡体字を強制；オフ：標準英語UIへ復元し外部UI翻訳オーバーレイを穏やかに抑制（ホスト本体は無改変）。',
       '자동: 간체 UI일 때만 활성화하고 외부 플러그인에 양보; 켜기: 내장 간체 강제; 끄기: 호스트 기본 영어 UI 복원 및 외부 UI 번역 오버레이 완화 억제(호스트 설치 패키지 무변경).',

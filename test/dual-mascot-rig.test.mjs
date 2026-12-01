@@ -2070,9 +2070,11 @@ test('PR #45 Quad mascot mode: GPT White Dragon & DeepSeek Whale sprites, 4-camp
   assert.ok(rig.PALETTES.dragon && rig.PALETTES.whale && rig.PALETTES.zicheng, 'PALETTES must include dragon, whale, and zicheng');
   assert.equal(rig.PALETTES.zicheng.o, '#eab308', 'Zicheng Cat left eye (o) must be yellow');
   assert.equal(rig.PALETTES.zicheng.X, '#2563eb', 'Zicheng Cat right eye (X) must be blue');
+  assert.equal(rig.PALETTES.zicheng.T, '#e57392', 'Zicheng Cat tabby stripe (T) must be pink');
+  assert.equal(rig.PALETTES.zicheng.s, '#f2b5c4', 'Zicheng Cat soft stripe shade (s) must be soft pink');
 
   // 1. Every pose across all 6 species resolves valid palette keys and grounded maxY <= 9
-  const checkPoses = ['idle', 'walk', 'happy', 'sleep', 'loaf', 'squash', 'flat', 'peek', 'angry', 'dragonFlame', 'whaleSpout', 'eatCroissant', 'mistralBreeze', 'mistralCafe', 'eatShrimp', 'lieKick', 'chaseTail', 'slashBoost'];
+  const checkPoses = ['idle', 'walk', 'happy', 'sleep', 'loaf', 'lieNap', 'squash', 'flat', 'peek', 'angry', 'dragonFlame', 'whaleSpout', 'eatCroissant', 'mistralBreeze', 'mistralCafe', 'eatShrimp', 'lieKick', 'chaseTail', 'pawKnead', 'pouncePlay', 'slashBoost'];
   for (const kind of ['clawd', 'cat', 'dragon', 'whale', 'lechat', 'zicheng']) {
     const pal = rig.PALETTES[kind];
     for (const pose of checkPoses) {

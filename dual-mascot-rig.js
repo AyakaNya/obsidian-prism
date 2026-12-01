@@ -55,7 +55,7 @@
     'dragon:1:#d7dfef;s95a1c2;o1e1936;Oc6cce6;qbfbde6;Qe2e1f7;Uedf1fc;Ta3a5d6;X818ab2|' +
     'whale:1:#4e6fff;s3450cf;o141413;O4e6fff;q86a2ff;Qc7d6ff;Ue5f0ff;Ta8cbff;X38bdf8|' +
     'lechat:1:#ff7a1a;sd94e14;o141413;Off7a1a;qff9824;Qffe49e;Uffb82e;T241c19;X3d2b24|' +
-    'zicheng:1:#f7f5f0;sc8c2ba;oeab308;X2563eb;Of7f5f0;qe2dcd3;Qf5f2ec;Uffffff;T8f867c|' +
+    'zicheng:1:#f7f5f0;sf2b5c4;oeab308;X2563eb;Of7f5f0;qf8d7e0;Qfdf0f4;Uffffff;Te57392|' +
     'cowboy:0:#d97757;sbf684c;o141413;H8b5e3c;Ra6744e;hrgba(20, 20, 19, 0.18)|' +
     'shades:0:#e0896b;sc16f53;o141413;G141413;g6d778a;wffffff;hrgba(20, 20, 19, 0.18)|' +
     'wizard:0:#8a74cf;s6a56aa;o141413;M5c4b9e;ye8b64a;bcfe3ee;hrgba(20, 20, 19, 0.18)'
@@ -667,7 +667,7 @@
   const BLINKABLE_POSES = new Set(['idle', 'walk', 'lookNod', 'readAlong', 'gaze']);
   const SLOW_TAIL_POSES = new Set(['idle', 'lookNod', 'readAlong', 'gaze']);
   const CRYSTAL_HIDE_POSES = new Set([
-    'siren', 'onFire', 'cheerSticks', 'peek', 'flat', 'rickroll', 'carry', 'whaleSpout', 'eatCroissant', 'mistralBreeze', 'mistralCafe', 'eatShrimp', 'lieKick', 'chaseTail',
+    'siren', 'onFire', 'cheerSticks', 'peek', 'flat', 'rickroll', 'carry', 'whaleSpout', 'eatCroissant', 'mistralBreeze', 'mistralCafe', 'eatShrimp', 'lieKick', 'chaseTail', 'lieNap', 'pawKnead', 'pouncePlay',
     'slashGoal', 'slashBoost', 'slashSchedule', 'slashGrill', 'slashLearnBulb',
   ]);
   const CRYSTAL_OK_SYMS = new Set([SYMS.sweat, SYMS.z1, SYMS.z2, SYMS.dozeZ0, SYMS.dozeZ1, SYMS.dozeZ2, SYMS.sleepBubble0, SYMS.sleepBubble1]);
@@ -783,11 +783,36 @@
       s.tail = poseKey === 'sleep' || isWhale ? 'loaf' : floor(tickIdx / 4) % 2 ? 'loaf' : 'curl';
     },
     sleep(s, c) {
+      if (c.isZicheng) {
+        s.shadow = 'w14';
+        s.ears = 'lie';
+        s.body = 'lie';
+        s.eyes = 'lieHappy';
+        s.legs = floor(c.tickIdx / 5) % 4 === 0 ? 'kickB' : null;
+        s.paws = 'liePaw1';
+        s.tail = floor(c.tickIdx / 4) % 2 ? 'lieA' : 'lieB';
+        return;
+      }
       if (c.isCat || c.isWhale) POSE_RECIPES.loaf(s, c);
       else if (c.isDragon) { s.shadow = 'w14'; s.body = 'squash'; s.ears = 'loaf'; s.eyes = 'shut'; s.legs = 'tuck'; s.paws = 'tuck'; s.tail = 'curl'; }
       else { s.body = 'squash'; s.eyes = 'shut'; s.legs = 'tuck'; }
     },
-    walk(s, { isCat, isDragon, isWhale, tickIdx, opts }) {
+    lieNap(s, { isZicheng, isCat, isWhale, tickIdx }) {
+      if (isZicheng) {
+        const beat = floor(tickIdx / 3) % 6;
+        s.shadow = 'w14';
+        s.ears = 'lie';
+        s.body = 'lie';
+        s.legs = null;
+        s.eyes = beat === 4 || beat === 5 ? 'lieHappy' : 'lieOpen';
+        s.paws = beat % 2 === 0 ? 'liePaw1' : 'liePaw2';
+        s.tail = floor(tickIdx / 2) % 2 ? 'lieA' : 'lieB';
+        return;
+      }
+      if (isCat || isWhale) POSE_RECIPES.loaf(s, { isCat, isWhale, poseKey: 'loaf', tickIdx });
+      else { s.body = 'squash'; s.eyes = 'half'; s.legs = 'crouch'; }
+    },
+    walk(s, { isCat, isZicheng, isDragon, isWhale, tickIdx, opts }) {
       const b = floor(tickIdx / 2) % 4;
       if (isWhale) {
         s.legs = null;
@@ -798,6 +823,11 @@
         return;
       }
       s.legs = ['walkA', 'stand', 'walkB', 'stand'][b];
+      if (isZicheng) {
+        s.sink = b % 2 === 0 ? -1 : 0;
+        s.tail = b === 0 ? 'puff' : b < 3 ? 'up' : 'sway';
+        return;
+      }
       if (b % 2 === 0) s.sink = 1;
       if (isCat) s.tail = b < 2 ? 'up' : 'sway';
       else if (isDragon) {
@@ -960,6 +990,79 @@
       }
       s.prop1 = ph % 2 ? 'tailSpin1' : 'tailSpin0';
     },
+    pawKnead(s, { isZicheng, isFelineRig, isWhale, lt, clipMod }) {
+      const ph = lt % 4;
+      s.shadow = 'w14';
+      s.body = ph % 2 === 0 ? 'squash' : 'stand';
+      s.sink = ph % 2 === 0 ? 1 : 0;
+      s.eyes = lt % 6 < 4 ? 'happy' : 'half';
+      if (!isWhale) s.legs = ph === 0 ? 'walkA' : ph === 2 ? 'walkB' : 'crouch';
+      if (isZicheng) {
+        s.ears = ph % 2 === 0 ? 'nod' : 'stand';
+        s.paws = ['pawL1', 'write1', 'pawL2', 'write2'][ph];
+        s.tail = clipMod ? 'curl' : 'sway';
+      } else if (isFelineRig) {
+        s.ears = ph % 2 === 0 ? 'nod' : 'stand';
+        s.paws = clipMod ? 'write1' : 'write2';
+        s.tail = clipMod ? 'curl' : 'sway';
+      } else {
+        s.clawL = clipMod ? 'front' : 'stub';
+        s.clawR = clipMod ? 'stub' : 'front';
+      }
+      s.extraSym = lt % 6 < 3 ? SYMS.heart : SYMS.tilde;
+    },
+    pouncePlay(s, { isFelineRig, isWhale, lt, clipMod, p }) {
+      if (lt < 10) {
+        // 伏低蓄力搖屁股
+        s.shadow = 'w14';
+        s.body = 'squash';
+        s.sink = 1;
+        s.eyes = 'wide';
+        if (!isWhale) s.legs = clipMod ? 'crouch' : 'tuck';
+        if (isFelineRig) {
+          s.ears = 'airplane';
+          s.paws = clipMod ? 'write1' : 'none';
+          s.tail = clipMod ? 'puff' : 'sway';
+        } else {
+          s.clawL = 'front';
+          s.clawR = 'front';
+        }
+        return;
+      }
+      if (lt < 16) {
+        // 往前一躍撲擊
+        const hop = lt < 13 ? -2 : -1;
+        s.shadow = 'w10';
+        s.body = 'leanR';
+        s.sink = hop;
+        s.eyes = 'wide';
+        if (!isWhale) s.legs = shiftFrame(p.legs.tuck, 0, hop);
+        if (isFelineRig) {
+          s.ears = 'stand';
+          s.paws = 'up';
+          s.tail = 'puff';
+        } else {
+          s.clawL = 'up';
+          s.clawR = 'up';
+        }
+        s.extraSym = SYMS.spark;
+        return;
+      }
+      // 落地得意撒嬌
+      s.shadow = 'w12';
+      s.body = 'stand';
+      s.eyes = 'happy';
+      if (!isWhale) s.legs = 'stand';
+      if (isFelineRig) {
+        s.ears = clipMod ? 'nod' : 'stand';
+        s.paws = 'cheer';
+        s.tail = clipMod ? 'up' : 'puff';
+      } else {
+        s.clawL = 'up';
+        s.clawR = 'up';
+      }
+      s.extraSym = SYMS.heart;
+    },
   };
 
   const ALL_POSE_KEYS = Array.from(new Set([...Object.keys(POSE_DSL), ...Object.keys(POSE_RECIPES), 'yawnStretch']));
@@ -1006,7 +1109,7 @@
       clawR: isFelineRig ? null : 'stub',
       ears: isFelineRig ? 'stand' : null,
       paws: isFelineRig ? 'none' : null,
-      tail: isFelineRig ? ['up', 'sway', 'curl', 'up'][phase4] : null,
+      tail: isZicheng ? ['sway', 'up', 'puff', 'curl'][(phase4 + 1) % 4] : isFelineRig ? ['up', 'sway', 'curl', 'up'][phase4] : null,
     };
 
     const ctx = { isCat, isZicheng, isDragon, isWhale, isFelineRig, p, poseKey, tickIdx, lt, frameMod, clipMod, phase4, opts, sym };
@@ -2380,10 +2483,12 @@
       if (streaming) {
         if (isWorker) return 'write';
         if (clickedAwake) return actor.pose || 'idle';
-        return actor.kind === 'cat' || actor.kind === 'lechat' || actor.kind === 'zicheng' || actor.kind === 'whale' ? 'loaf' : 'sleep';
+        if (actor.kind === 'zicheng') return 'lieNap';
+        return actor.kind === 'cat' || actor.kind === 'lechat' || actor.kind === 'whale' ? 'loaf' : 'sleep';
       }
       if (dozing) return 'sleep';
-      if (!isWorker && !clickedAwake && (actor.kind === 'cat' || actor.kind === 'lechat' || actor.kind === 'zicheng' || actor.kind === 'whale') && floor(now / 9000) % 2 === 1) return 'loaf';
+      if (!isWorker && !clickedAwake && actor.kind === 'zicheng' && floor((now + 4500) / 11000) % 2 === 1) return 'lieNap';
+      if (!isWorker && !clickedAwake && (actor.kind === 'cat' || actor.kind === 'lechat' || actor.kind === 'whale') && floor(now / 9000) % 2 === 1) return 'loaf';
       return actor.pose || 'idle';
     };
 
@@ -2488,12 +2593,12 @@
       const brk = tickIdx - a.breathTick;
       fx.breath = brk >= 0 && brk < 2;
       if (a.kind === 'cat' || a.kind === 'lechat' || a.kind === 'zicheng' || a.kind === 'dragon' || a.kind === 'whale') {
-        // 耳尖抖动 / 龙角闪光 / 鲸尾拍浪：6~10s 一次，1~2 拍
+        // 耳尖抖动 / 龙角闪光 / 鲸尾拍浪：子丞猫更警觉活泼(4~7s)，其余 6~10s 一次
         if (tickIdx >= a.nextTwitchTick) {
           a.twitchTick = tickIdx;
           a.twitchLen = random() < 0.5 ? 1 : 2;
           a.twitchSide = random() < 0.5 ? 'L' : 'R';
-          a.nextTwitchTick = tickIdx + ticksIn(6000, 10000);
+          a.nextTwitchTick = tickIdx + (a.kind === 'zicheng' ? ticksIn(4000, 7200) : ticksIn(6000, 10000));
         }
         const tk = tickIdx - a.twitchTick;
         if (tk >= 0 && tk < a.twitchLen) fx.earTwitch = a.twitchSide;
@@ -3188,8 +3293,8 @@
         const firstPose =
           actor.kind === 'cat' && random() < 0.45
             ? 'groom'
-            : actor.kind === 'zicheng' && random() < 0.82
-              ? (['eatShrimp', 'lieKick', 'chaseTail'][floor(random() * 3)])
+            : actor.kind === 'zicheng' && random() < 0.88
+              ? (['eatShrimp', 'lieKick', 'chaseTail', 'pawKnead', 'pouncePlay'][floor(random() * 5)])
               : actor.kind === 'lechat' && random() < 0.65
                 ? (random() < 0.6 ? 'eatCroissant' : 'mistralBreeze')
                 : actor.kind === 'dragon' && random() < 0.55
@@ -3197,13 +3302,16 @@
                   : actor.kind === 'whale' && random() < 0.55
                     ? 'whaleSpout'
                     : 'happy';
-        startClip(actor, firstPose, firstPose === 'dragonFlame' || firstPose === 'whaleSpout' || firstPose === 'eatCroissant' || firstPose === 'mistralBreeze' || firstPose === 'eatShrimp' || firstPose === 'lieKick' || firstPose === 'chaseTail' ? 1800 : 750, { sym: firstPose === 'eatCroissant' || firstPose === 'eatShrimp' ? 'heart' : firstPose === 'lieKick' || firstPose === 'chaseTail' ? 'note' : 'spark' });
-        if (fromPointer && !inTower && firstPose !== 'lieKick' && firstPose !== 'chaseTail') startBallistic(actor, 0, -4.4, { anticipate: true });
+        const longPose = firstPose === 'dragonFlame' || firstPose === 'whaleSpout' || firstPose === 'eatCroissant' || firstPose === 'mistralBreeze' || firstPose === 'eatShrimp' || firstPose === 'lieKick' || firstPose === 'chaseTail' || firstPose === 'pawKnead' || firstPose === 'pouncePlay';
+        const firstSym = firstPose === 'eatCroissant' || firstPose === 'eatShrimp' || firstPose === 'pawKnead' ? 'heart' : firstPose === 'lieKick' || firstPose === 'chaseTail' ? 'note' : 'spark';
+        startClip(actor, firstPose, longPose ? 1800 : 750, { sym: firstSym });
+        if (fromPointer && !inTower && firstPose !== 'lieKick' && firstPose !== 'chaseTail' && firstPose !== 'pawKnead' && firstPose !== 'pouncePlay') startBallistic(actor, 0, -4.4, { anticipate: true });
       } else if (actor.pokeCount === 2) {
         // 作废第 1 击可能挂起的 200ms 延迟弹射，防止 jiggle 被滞后弹飞打断
         actor.flying += 1;
         actor.seq = null;
-        startClip(actor, 'jiggle', 950, { sym: 'note' });
+        if (actor.kind === 'zicheng') startClip(actor, 'lieKick', 1500, { sym: 'heart' });
+        else startClip(actor, 'jiggle', 950, { sym: 'note' });
       } else if (actor.pokeCount === 3) {
         actor.flying += 1;
         startClip(actor, 'tilt', 1100, { rot: -9, sym: 'q' });
@@ -3226,11 +3334,11 @@
       dragon: [...'dragonFlame,polish,eat,stretch,spinHop,wave,yawn'.split(','), ...DAILY_BASE],
       whale: [...'whaleSpout,eatFish,spinHop,wave,yawn'.split(','), ...DAILY_BASE],
       lechat: [...'eatCroissant,mistralBreeze,mistralCafe,groom,chaseDot,catStretch,yawnStretch'.split(','), ...DAILY_BASE],
-      zicheng: [...'eatShrimp,lieKick,chaseTail,groom,eatFish,chaseDot,catStretch,yawnStretch'.split(','), ...DAILY_BASE],
+      zicheng: 'eatShrimp,lieKick,chaseTail,pawKnead,pouncePlay,eatFish,butterfly,walk'.split(','),
     };
-    const DAILY_WEIGHTS = { wave: 1.3, yawn: 0.6, yawnStretch: 1.1, dragonFlame: 2.2, whaleSpout: 2.2, eatCroissant: 2.4, mistralBreeze: 2.0, mistralCafe: 1.8, eatShrimp: 2.6, lieKick: 2.4, chaseTail: 2.5 };
-    const NIGHT_BOOST = new Set(['yawn', 'yawnStretch', 'stretch', 'catStretch', 'mistralCafe', 'lieKick']);
-    const CLIP_MS = { wave: 1500, yawn: 1300, yawnStretch: 2200, dragonFlame: 2400, whaleSpout: 2400, eatCroissant: 2400, mistralBreeze: 2400, mistralCafe: 2600, eatShrimp: 2400, lieKick: 2400, chaseTail: 2400 };
+    const DAILY_WEIGHTS = { wave: 1.3, yawn: 0.6, yawnStretch: 1.1, dragonFlame: 2.2, whaleSpout: 2.2, eatCroissant: 2.4, mistralBreeze: 2.0, mistralCafe: 1.8, eatShrimp: 2.4, lieKick: 2.6, chaseTail: 2.5, pawKnead: 2.6, pouncePlay: 2.4 };
+    const NIGHT_BOOST = new Set(['yawn', 'yawnStretch', 'stretch', 'catStretch', 'mistralCafe', 'lieKick', 'pawKnead']);
+    const CLIP_MS = { wave: 1500, yawn: 1300, yawnStretch: 2200, dragonFlame: 2400, whaleSpout: 2400, eatCroissant: 2400, mistralBreeze: 2400, mistralCafe: 2600, eatShrimp: 2400, lieKick: 2400, chaseTail: 2400, pawKnead: 2500, pouncePlay: 2400 };
     const isLateNight = () => {
       const h = new Date().getHours();
       return h >= 23 || h < 5;
@@ -3293,7 +3401,7 @@
                 : a.kind === 'lechat'
                   ? [0, a.id, 'eatCroissant', 2200, { sym: 'heart' }]
                   : a.kind === 'zicheng'
-                    ? [0, a.id, 'eatShrimp', 2200, { sym: 'heart' }]
+                    ? [0, a.id, 'pawKnead', 2200, { sym: 'heart' }]
                     : a.kind === 'cat'
                       ? [0, a.id, 'chatGreet', 2400, { mirror: true, sym: 'note' }]
                       : [0, a.id, 'chatGreet', 2400, { sym: 'heart' }]
@@ -4190,7 +4298,7 @@
         for (const p of partners) startClip(p, 'lookNod', 2400, { face: fP(p), param: 4 });
       },
       learn() {
-        for (const a of activeMainActors()) startClip(a, a.kind === 'lechat' ? 'mistralCafe' : a.kind === 'cat' || a.kind === 'zicheng' || a.kind === 'dragon' ? 'slashLearnBook' : 'slashLearnBulb', 2600);
+        for (const a of activeMainActors()) startClip(a, a.kind === 'lechat' ? 'mistralCafe' : a.kind === 'zicheng' ? 'pawKnead' : a.kind === 'cat' || a.kind === 'dragon' ? 'slashLearnBook' : 'slashLearnBulb', 2600);
       },
     };
     const runSlashTheater = (rawCmd) => {

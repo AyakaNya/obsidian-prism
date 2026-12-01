@@ -564,7 +564,7 @@ const VIEW_HOME_RE = /(?:\.agy-home\b|\.ag-cs-home-|\.ag-cs-quota-|\.ag-cs-qbar-
 const VIEW_SIDEBAR_RE = /(?:\[data-ag-cs-sidebar="on"\]|\.ag-cs-sb-more-|\[data-ag-sb-more-)/;
 const VIEW_SETTINGS_RE = /(?:#ag-cs-settings-sec\b|\[data-ag-cs-settings-dlg="1"\]|\bdiv\[role="dialog"\]|\.agy-dialog\b)/;
 const THOUGHT_EXT_RE = /(?:\.ag-prism-thought-|\[data-ag-prism-thought-view=|\[data-op-(?:thought-panel|zh-))/;
-const KEYFRAME_BUCKET_MAP = { 'ag-b-gr': 'viewHome', 'ag-cs-sonar-pulse-light': 'themeLight', 'ag-prism-thought-chunk-in': 'thoughtExt' };
+const KEYFRAME_BUCKET_MAP = { 'ag-b-gr': 'viewHome', 'ag-cs-sonar-pulse-light': 'themeLight', 'ag-prism-thought-chunk-in': 'thoughtExt', 'ag-prism-thought-skel': 'thoughtExt', 'ag-prism-thought-reveal': 'thoughtExt' };
 const BUCKET_PREDICATES = [
   ['themeLight', (s) => s.includes('[data-ag-cs-theme="light"]')],
   ['paletteWarm', (s) => s.includes('[data-ag-cs-palette="warm"]')],

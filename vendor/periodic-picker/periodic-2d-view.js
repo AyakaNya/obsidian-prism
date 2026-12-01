@@ -505,7 +505,7 @@
 
   return {
     I18N_PACKS: I18N_PACKS, normalizePeriodicLang: normalizePeriodicLang, resolveLocale: resolveLocale,
-    getI18nPack: getI18nPack, createPeriodic2dView: createPeriodic2dView,
+    getI18nPack: getI18nPack, toZhTwElement: toZhTwElement, createPeriodic2dView: createPeriodic2dView,
     classifyDirectAuxBadge: classifyDirectAuxBadge, placeMiniBadge: placeMiniBadge,
   };
 });
