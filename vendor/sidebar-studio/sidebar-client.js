@@ -1,9 +1,4 @@
-// Obsidian Prism v1.0.2 — Sidebar Studio v2.1 Channel 3 客户端（Code 原生无损保留 + Chat 双极工作台）
-// - 核心架构：Code 模式 100% 保留原生 Antigravity 侧边栏（多工作区分组、运行态四点动画、Swarm/Coordinator 与子代理标识零改动）
-// - 持久顶栏：仅在原生侧栏顶部嵌入持久化 [ Code | Chat ] 失重弹簧切换胶囊；切至 Chat 模式平滑切入 Knowledge+Spark 侧栏与 M3 Expressive 首页
-// - 安全红线：100% DOM API 构建、零全局偏好写入、零 Emoji、零跨模式迁移、TanStack Router 对象签名路由
-// - 性能红线：严守 7 条性能规范，侧栏仅使用 contain: style，隐藏态 0fps 休眠，destroy() 100% 原子复原
-
+// Sidebar Studio Channel 3 Client (Code native + Chat workspace)
 (function (root) {
   'use strict';
 
@@ -20,7 +15,7 @@
   }
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // 官方原版彩色 Brand SVG（DOMParser 挂载并重写唯一 ID 前缀，纯安全 DOM 注入）
+    // Brand SVG
   const OFFICIAL_GEMINI_COLOR_SVG =
     '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"/><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#gem-brand-0)"/><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#gem-brand-1)"/><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#gem-brand-2)"/><defs><linearGradient gradientUnits="userSpaceOnUse" id="gem-brand-0" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"/><stop offset="1" stop-color="#08B962" stop-opacity="0"/></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="gem-brand-1" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"/><stop offset="1" stop-color="#F94543" stop-opacity="0"/></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="gem-brand-2" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"/><stop offset=".46" stop-color="#FABC12" stop-opacity="0"/></linearGradient></defs></svg>';
 
@@ -59,47 +54,27 @@
     file: ['M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8Z', 'M14 2V8H20'],
     paperclip: ['M21.44 11.05L12.25 20.24A6 6 0 0 1 3.76 11.75L12.95 2.56A4 4 0 0 1 18.61 8.22L9.41 17.41A2 2 0 0 1 6.59 14.59L15.07 6.1'],
     upload: ['M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15', 'M17 8L12 3L7 8', 'M12 3V15'],
+    lock: ['M7 11V7A5 5 0 0 1 17 7V11', 'M5 11H19V21H5Z'],
   };
 
   const DEFAULT_CHAT_POLICY = {
-    pure: {
-      webSearch: true,
-      imageAndFiles: true,
-      keepUserRules: true,
-      inheritUserHooks: false,
-      zeroTools: false,
-      allowedPlugins: [],
-      allowedMcps: [],
-    },
-    spark: {
-      fileAccess: true,
-      schedule: true,
-      webSearch: true,
-      imageAndFiles: true,
-      keepUserRules: true,
-      inheritUserHooks: false,
-      sandbox: true,
-      allowedPlugins: [],
-      allowedMcps: [],
-    },
-    showTelemetryAboveComposer: true,
-    showStarterChips: true,
+    pure: { webSearch: true, imageAndFiles: true, keepUserRules: true, inheritUserHooks: false, zeroTools: false, allowedPlugins: [], allowedMcps: [] },
+    spark: { fileAccess: true, schedule: true, webSearch: true, imageAndFiles: true, keepUserRules: true, inheritUserHooks: false, sandbox: true, allowedPlugins: [], allowedMcps: [] },
+    showTelemetryAboveComposer: true, showStarterChips: true,
   };
 
-  const CHAT_STARTER_CHIPS = {
-    pure: [
-      { label: '润色文字', prompt: '请帮我把下面这段文字润色得更自然清晰：\n' },
-      { label: '联网查资料', prompt: '请帮我联网检索一下最新资料并总结要点：' },
-      { label: '讲懂概念', prompt: '请用通俗易懂的日常比喻，帮我讲清楚：' },
-      { label: '生成配图', prompt: '请帮我生成一张配图，画面内容与风格要求是：' },
-    ],
-    spark: [
-      { label: '整理工作文件夹', prompt: '请先查看当前工作文件夹里的文件，帮我整理一份清晰目录清单和归类建议。' },
-      { label: '汇总文档要点', prompt: '请读取当前文件夹中的主要文档，帮我提炼核心结论与待办清单。' },
-      { label: '安排日程提醒', prompt: '请帮我安排一个日程或定时提醒：' },
-      { label: '起草结构化文档', prompt: '请在当前工作文件夹里帮我起草一份文档，主题是：' },
-    ],
+  const SB_I18N_MIN_EN = {
+    modelsTitle: 'Gemini Models', switchedTo: 'Switched to {0}', effortTitle: 'Thinking Effort',
+    effLow: 'Low', effMedium: 'Med', effHigh: 'High', effXHigh: 'XHigh',
+    effLowFull: 'Low', effMediumFull: 'Medium', effHighFull: 'High', effXHighFull: 'XHigh',
+    phAskShort: 'Ask anything...', phAskHome: 'Ask anything...', phSpark: 'Give me a task to handle...',
+    newChat: 'New chat', cancel: 'Cancel', save: 'Save', close: 'Close',
+    workFolder: 'Workspace folder', dirFiles: 'Files', safetyGuard: 'Protected', sharedProtected: 'Shared · Protected',
+    chipsPure: [], chipsSpark: [], sysJoinSep: '; ', sysCapTpl: 'Available capabilities: {0}.',
+    sysPureCapEnd: '', sysSparkSandbox: '', sysPureId: '', sysSparkId: '',
+    modelDescFallback: 'Google Gemini conversational model', attDefaultPrompt: 'Analyze the attached content.',
   };
+  const SB_I18N_ZH_FB = { switchedTo: '已切换为 {0}' };
 
   const CHAT_PULSE_MINIMAL_STYLE_ID = 'ag-prism-chat-pulse-minimal-css';
   const CHAT_PULSE_MINIMAL_SHADOW_CSS = [
@@ -119,86 +94,39 @@
 
   // 可用的 5 款 Gemini 对话模型（简洁日常说明）
   const DEFAULT_GEMINI_MODELS = [
-    {
-      id: 'Gemini 4 Neon',
-      desc: '日常主力 · 适合大多数深度思考与复杂问答',
-      descEn: 'For most deep reasoning and complex questions',
-      efforts: ['Low', 'Medium', 'High', 'XHigh'],
-      defaultEffort: 'High',
-    },
-    {
-      id: 'Gemini 4 Carbon',
-      desc: '高难度推理 · 适合复杂分析与长文写作',
-      descEn: 'For complex analysis and long-form tasks',
-      efforts: ['Low', 'Medium', 'High'],
-      defaultEffort: 'High',
-    },
-    {
-      id: 'Gemini 4 Argon',
-      desc: '均衡稳健 · 适合综合分析与多步整理',
-      descEn: 'Balanced model for multi-step analysis',
-      efforts: ['Low', 'Medium', 'High'],
-      defaultEffort: 'High',
-    },
-    {
-      id: 'Gemini 4 Hydrogen',
-      desc: '快速响应 · 兼顾响应速度与回答质量',
-      descEn: 'Fast and efficient for everyday tasks',
-      efforts: ['Low', 'Medium', 'High', 'XHigh'],
-      defaultEffort: 'High',
-    },
-    {
-      id: 'Gemini 3.8 Flash',
-      desc: '轻快高效 · 适合日常问答与资料速读',
-      descEn: 'Lightweight and fast for daily Q&A and reading',
-      efforts: ['Low', 'Medium', 'High'],
-      defaultEffort: 'Medium',
-    },
+    { id: 'Gemini 4 Neon', descKey: 'modelDescNeon', efforts: ['Low', 'Medium', 'High', 'XHigh'], defaultEffort: 'High' },
+    { id: 'Gemini 4 Carbon', descKey: 'modelDescCarbon', efforts: ['Low', 'Medium', 'High'], defaultEffort: 'High' },
+    { id: 'Gemini 4 Argon', descKey: 'modelDescArgon', efforts: ['Low', 'Medium', 'High'], defaultEffort: 'High' },
+    { id: 'Gemini 4 Hydrogen', descKey: 'modelDescHydrogen', efforts: ['Low', 'Medium', 'High', 'XHigh'], defaultEffort: 'High' },
+    { id: 'Gemini 3.8 Flash', descKey: 'modelDescFlash', efforts: ['Low', 'Medium', 'High'], defaultEffort: 'Medium' },
   ];
 
   const MODEL_DESC_BY_ID = new Map(DEFAULT_GEMINI_MODELS.map((m) => [m.id.toLowerCase(), m]));
 
   const CHAT_EFFORT_TIERS = [
-    { id: 'Low', label: '低', fullLabel: '低 Low' },
-    { id: 'Medium', label: '中', fullLabel: '中 Medium' },
-    { id: 'High', label: '高', fullLabel: '高 High' },
-    { id: 'XHigh', label: '极高', fullLabel: '极高 XHigh' },
+    { id: 'Low', lblKey: 'effLow', fullKey: 'effLowFull' },
+    { id: 'Medium', lblKey: 'effMedium', fullKey: 'effMediumFull' },
+    { id: 'High', lblKey: 'effHigh', fullKey: 'effHighFull' },
+    { id: 'XHigh', lblKey: 'effXHigh', fullKey: 'effXHighFull' },
   ];
 
   const EFFORT_RANK = { Low: 0, Medium: 1, High: 2, XHigh: 3 };
 
-  // 5 语开源中性双层居中问候词库（绝不硬编码私密用户名，动态承接宿主登录名）
+  // 9 语中性双层居中问候词库
   const HERO_GREETINGS = {
-    'zh-CN': {
-      eyeUser: ['你好，{user}', '嗨，{user}', '欢迎回来，{user}', '{user}，很高兴见到你'],
-      eyeAnon: ['你好', '欢迎回来', '随时开始'],
-      heads: ['今天需要我为你做些什么？', '想从哪里开始探索？', '随时聊聊你的新想法。', '有什么我可以帮你的？'],
-    },
-    'zh-TW': {
-      eyeUser: ['Hi, {user}', 'Welcome back, {user}', 'Good to see you, {user}'],
-      eyeAnon: ['Hello', 'Welcome back', 'Ready when you are'],
-      heads: ['今天想一起做些什麼呢？', '我們從哪裡繼續？', '有什麼新想法隨時聊聊。'],
-    },
-    yue: {
-      eyeUser: ['哈囉，{user}', '你好呀，{user}', '歡迎返嚟，{user}'],
-      eyeAnon: ['哈囉', '歡迎返嚟', '隨時開始'],
-      heads: ['今日想我幫你做啲乜？', '想由邊度開始傾起？', '有咩新想法隨時講。'],
-    },
-    en: {
-      eyeUser: ['Hi, {user}', 'Hello, {user}', 'Welcome back, {user}'],
-      eyeAnon: ['Hello', 'Welcome back', 'Ready when you are'],
-      heads: ['Where should we start?', 'What can I help you with today?', 'What would you like to explore?'],
-    },
-    ja: {
-      eyeUser: ['こんにちは、{user}さん', 'おかえりなさい、{user}さん'],
-      eyeAnon: ['こんにちは', 'おかえりなさい', 'いつでも始められます'],
-      heads: ['今日は何をお手伝いしましょうか？', 'どこから始めましょうか？', 'どんなアイデアでも気軽にどうぞ。'],
-    },
+    'zh-CN': { eyeUser: ['你好，{user}', '嗨，{user}', '欢迎回来，{user}', '{user}，很高兴见到你'], eyeAnon: ['你好', '欢迎回来', '随时开始'], heads: ['今天需要我为你做些什么？', '想从哪里开始探索？', '随时聊聊你的新想法。', '有什么我可以帮你的？'] },
+    'zh-TW': { eyeUser: ['你好，{user}', '嗨，{user}', '歡迎回來，{user}'], eyeAnon: ['你好', '歡迎回來', '隨時開始'], heads: ['今天需要我為你做些什麼？', '想從哪裡開始探索？', '隨時聊聊你的新想法。'] },
+    en: { eyeUser: ['Hi, {user}', 'Hello, {user}', 'Welcome back, {user}'], eyeAnon: ['Hello', 'Welcome back', 'Ready when you are'], heads: ['Where should we start?', 'What can I help you with today?', 'What would you like to explore?'] },
+    ja: { eyeUser: ['こんにちは、{user}さん', 'おかえりなさい、{user}さん'], eyeAnon: ['こんにちは', 'おかえりなさい', 'いつでも始められます'], heads: ['今日は何をお手伝いしましょうか？', 'どこから始めましょうか？', 'どんなアイデアでも気軽にどうぞ。'] },
+    ko: { eyeUser: ['안녕하세요, {user}님', '다시 오셨군요, {user}님'], eyeAnon: ['안녕하세요', '다시 오셨군요', '언제든 시작할 수 있어요'], heads: ['오늘은 무엇을 도와드릴까요?', '어디서부터 시작해 볼까요?', '새로운 아이디어를 편하게 들려주세요.'] },
+    es: { eyeUser: ['Hola, {user}', 'Bienvenido de nuevo, {user}'], eyeAnon: ['Hola', 'Bienvenido de nuevo', 'Listo cuando quieras'], heads: ['¿Por dónde empezamos?', '¿En qué puedo ayudarte hoy?', '¿Qué te gustaría explorar?'] },
+    fr: { eyeUser: ['Bonjour, {user}', 'Bon retour, {user}'], eyeAnon: ['Bonjour', 'Bon retour', 'Prêt quand vous l’êtes'], heads: ['Par où commençons-nous ?', 'Comment puis-je vous aider aujourd’hui ?', 'Que souhaitez-vous explorer ?'] },
+    de: { eyeUser: ['Hallo, {user}', 'Willkommen zurück, {user}'], eyeAnon: ['Hallo', 'Willkommen zurück', 'Bereit, wann immer du bist'], heads: ['Womit sollen wir anfangen?', 'Wie kann ich dir heute helfen?', 'Was möchtest du erkunden?'] },
+    tr: { eyeUser: ['Merhaba, {user}', 'Tekrar hoş geldin, {user}'], eyeAnon: ['Merhaba', 'Tekrar hoş geldin', 'Hazır olduğunda başla'], heads: ['Nereden başlayalım?', 'Bugün sana nasıl yardımcı olabilirim?', 'Neyi keşfetmek istersin?'] },
   };
 
-  // 严守 7 条性能规范的 Google M3 Expressive 样式表（侧栏仅 contain: style，无重型选择器，完整弹簧动效）
+  // M3 Expressive styles
   const CLIENT_CSS = [
-    '@property --ag-sb-halo-angle{syntax:"<angle>";inherits:false;initial-value:120deg}',
     ':root{--ag-sb-font-display:"Google Sans Flex","Google Sans","SF Pro Display","Segoe UI Variable Display","PingFang SC","Microsoft YaHei UI","Noto Sans SC",-apple-system,BlinkMacSystemFont,sans-serif;--ag-sb-spring-spatial:cubic-bezier(0.34,1.24,0.64,1);--ag-sb-spring-effect:cubic-bezier(0.2,0,0,1);--ag-sb-bg:#0e0f12;--ag-sb-canvas:#131314;--ag-sb-container:#1e1f20;--ag-sb-tray:#18191b;--ag-sb-high:#282a2c;--ag-sb-popover:rgba(30,31,32,.96);--ag-sb-hairline:rgba(255,255,255,.05);--ag-sb-specular:rgba(255,255,255,.085);--ag-sb-hover:rgba(255,255,255,.058);--ag-sb-pill-track:rgba(255,255,255,.052);--ag-sb-pill-thumb:rgba(255,255,255,.13);--ag-sb-active-pill:rgba(168,199,250,.12);--ag-sb-active-anchor:#8ab4f8;--ag-sb-active-text:#e8f0fe;--ag-sb-fg:#e3e3e3;--ag-sb-muted:#c4c7c5;--ag-sb-dim:#8e918f;--ag-sb-send-idle-bg:rgba(255,255,255,.08);--ag-sb-send-idle-fg:rgba(227,227,227,.36);--ag-sb-send-ready-bg:#e3e3e3;--ag-sb-send-ready-fg:#131314;--ag-sb-shadow:0 14px 40px rgba(0,0,0,.34),0 2px 10px rgba(0,0,0,.20);--ag-sb-focus-shadow:0 12px 36px rgba(0,0,0,.32)}',
     'html[data-ag-cs-palette="warm"]{--ag-sb-bg:#110f0e;--ag-sb-canvas:#161412;--ag-sb-container:#211e1b;--ag-sb-tray:#1b1917;--ag-sb-high:#2c2824;--ag-sb-popover:rgba(33,30,27,.96);--ag-sb-hairline:rgba(255,245,235,.06);--ag-sb-active-pill:rgba(232,199,165,.12);--ag-sb-active-anchor:#e6b88a;--ag-sb-active-text:#f5efe8;--ag-sb-fg:#efece7;--ag-sb-muted:#bdb6ae;--ag-sb-dim:#8d867e;--ag-sb-send-ready-bg:#efece7;--ag-sb-send-ready-fg:#161412}',
     'html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light){--ag-sb-bg:#f4f7fc;--ag-sb-canvas:#ffffff;--ag-sb-container:#f0f4f9;--ag-sb-tray:#e7edf6;--ag-sb-high:#e2e9f3;--ag-sb-popover:rgba(255,255,255,.97);--ag-sb-hairline:rgba(15,23,42,.068);--ag-sb-specular:rgba(255,255,255,.92);--ag-sb-hover:rgba(15,23,42,.05);--ag-sb-pill-track:rgba(15,23,42,.055);--ag-sb-pill-thumb:#ffffff;--ag-sb-active-pill:rgba(11,87,208,.09);--ag-sb-active-anchor:#0b57d0;--ag-sb-active-text:#0842a0;--ag-sb-fg:#1f1f1f;--ag-sb-muted:#444746;--ag-sb-dim:#747775;--ag-sb-send-idle-bg:rgba(15,23,42,.075);--ag-sb-send-idle-fg:rgba(15,23,42,.34);--ag-sb-send-ready-bg:#1f1f1f;--ag-sb-send-ready-fg:#ffffff;--ag-sb-shadow:0 8px 28px rgba(15,23,42,.065),0 1px 4px rgba(15,23,42,.04);--ag-sb-focus-shadow:0 10px 28px rgba(15,23,42,.10)}',
@@ -207,12 +135,9 @@
     '.ag-prism-sb-native-hidden{display:none!important}',
     '.ag-prism-chat-row-hidden{display:none!important}',
     '.ag-prism-sb-seg{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 auto;min-width:0;padding:3px;border-radius:999px;background:var(--ag-sb-pill-track)}',
-    '.ag-prism-sb-slider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ag-sb-pill-thumb);box-shadow:inset 0 1px 0 var(--ag-sb-specular),0 2px 10px rgba(0,0,0,.18);transform:translate3d(0,0,0);transition:transform 280ms cubic-bezier(0.32,1.18,0.56,1),box-shadow 220ms var(--ag-sb-spring-effect);pointer-events:none;z-index:0;will-change:transform}',
+    '.ag-prism-sb-slider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ag-sb-pill-thumb);box-shadow:inset 0 1px 0 var(--ag-sb-specular),0 2px 10px rgba(0,0,0,.18);transform:translate3d(0,0,0);transition:transform 300ms var(--ag-sb-spring-spatial);pointer-events:none;z-index:0}',
     '.ag-prism-sb-seg[data-mode="chat"] .ag-prism-sb-slider{transform:translate3d(100%,0,0)}',
     '.ag-prism-sb-mode-btn{position:relative;z-index:1;appearance:none;border:none;background:transparent;color:var(--ag-sb-dim);height:25px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color 180ms var(--ag-sb-spring-effect),transform 160ms var(--ag-sb-spring-spatial)}',
-    '.ag-prism-sb-mode-btn>svg{transition:transform 240ms var(--ag-sb-spring-spatial)}',
-    '.ag-prism-sb-seg[data-switching="to-chat"] .ag-prism-sb-mode-btn[data-mode-btn="chat"]>svg,.ag-prism-sb-seg[data-switching="to-code"] .ag-prism-sb-mode-btn[data-mode-btn="code"]>svg{animation:ag-sb-icon-bounce 280ms var(--ag-sb-spring-spatial) both}',
-    '@keyframes ag-sb-icon-bounce{0%{transform:scale(.86)}55%{transform:scale(1.08)}100%{transform:scale(1)}}',
     '.ag-prism-sb-mode-btn:hover,.ag-prism-sb-mode-btn[data-active="1"]{color:var(--ag-sb-fg)}',
     '.ag-prism-sb-mode-btn:active{transform:scale(.94)}',
     '.ag-prism-sb-beta-pill{font-size:9px;line-height:1;font-weight:600;letter-spacing:.03em;padding:2px 4.5px;border-radius:999px;background:var(--ag-sb-active-pill);color:var(--ag-sb-active-anchor);text-transform:uppercase;flex-shrink:0}',
@@ -221,9 +146,9 @@
     '.ag-prism-sb-dot[data-status="running"]{background:#4c8df6;box-shadow:0 0 8px rgba(76,141,246,.76);animation:ag-sb-dot-pulse 2s ease-in-out infinite}',
     '.ag-prism-sb-dot[data-status="blocked"]{background:#f2b84b;box-shadow:0 0 8px rgba(242,184,75,.88);animation:ag-sb-dot-pulse 1.5s ease-in-out infinite}',
     '@keyframes ag-sb-dot-pulse{0%,100%{opacity:.78;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}',
-    '.ag-prism-chat-pane{contain:style;flex:1 1 0;min-height:0;display:flex;flex-direction:column;color:var(--ag-sb-fg);font-family:var(--ag-sb-font-display);user-select:none;box-sizing:border-box;opacity:1;transform:translate3d(0,0,0)}',
+    '.ag-prism-chat-pane{contain:style;flex:1 1 0;min-height:0;display:flex;flex-direction:column;color:var(--ag-sb-fg);font-family:var(--ag-sb-font-display);user-select:none;box-sizing:border-box;opacity:1;transform:translate3d(0,0,0);transition:opacity 240ms var(--ag-sb-spring-effect),transform 280ms var(--ag-sb-spring-spatial)}',
     '.ag-prism-chat-pane[data-active="0"]{display:none;content-visibility:hidden}',
-    '.ag-prism-chat-pane[data-entering="1"]{animation:ag-sb-pane-in 240ms cubic-bezier(0.22,1,0.36,1) both}',
+    '.ag-prism-chat-pane[data-entering="1"]{animation:ag-sb-pane-in 300ms var(--ag-sb-spring-spatial) both}',
     '@keyframes ag-sb-pane-in{from{opacity:0;transform:translate3d(10px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
     '.ag-prism-sb-chat-head{display:flex;align-items:center;gap:4px;padding:2px 8px 4px;flex-shrink:0}',
     '.ag-prism-sb-icon-btn{appearance:none;border:none;background:transparent;color:var(--ag-sb-muted);width:26px;height:26px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background-color 160ms var(--ag-sb-spring-effect),color 160ms var(--ag-sb-spring-effect),transform 160ms var(--ag-sb-spring-spatial)}',
@@ -274,31 +199,27 @@
     '.ag-prism-sb-empty{padding:6px 10px;font-size:11.5px;color:var(--ag-sb-dim)}',
     '.ag-prism-sb-inline-box{display:flex;align-items:center;gap:6px;margin:4px 6px;padding:5px 9px;border-radius:10px;background:var(--ag-sb-container);border:1px solid var(--ag-sb-hairline);animation:ag-sb-pop-in 200ms var(--ag-sb-spring-spatial) both}',
     '.ag-prism-sb-inline-input{flex:1 1 auto;min-width:0;border:none;outline:none;background:transparent;color:var(--ag-sb-fg);font-size:12px;font-family:inherit}',
-    '.ag-prism-chat-home{contain:style;position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;padding:24px;background:var(--ag-sb-canvas);color:var(--ag-sb-fg);overflow-y:auto;box-sizing:border-box;opacity:1;visibility:visible;transform:translate3d(0,0,0);transition:opacity 180ms cubic-bezier(0.22,1,0.36,1),transform 200ms cubic-bezier(0.22,1,0.36,1),visibility 0s linear 0s;will-change:opacity,transform}',
+    '.ag-prism-chat-home{position:absolute;inset:0;z-index:32;display:flex;flex-direction:column;align-items:center;padding:24px;background:var(--ag-sb-canvas);color:var(--ag-sb-fg);overflow-y:auto;box-sizing:border-box;opacity:1;visibility:visible;transform:translate3d(0,0,0) scale(1);transition:opacity 260ms var(--ag-sb-spring-effect),transform 300ms var(--ag-sb-spring-spatial),visibility 260ms linear}',
     '.ag-prism-chat-home-inner{position:relative;z-index:2;margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;padding:12px 0 clamp(32px,7vh,80px)}',
-    '.ag-prism-chat-home[data-visible="1"]{animation:ag-sb-home-in 240ms cubic-bezier(0.22,1,0.36,1) both}',
-    '.ag-prism-chat-home[data-visible="0"]{opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(12px,0,0);transition:opacity 180ms cubic-bezier(0.22,1,0.36,1),transform 200ms cubic-bezier(0.22,1,0.36,1),visibility 0s linear 200ms}',
-    '.ag-prism-chat-home[data-visible="0"][data-hibernated="1"]{content-visibility:hidden}',
-    '.ag-prism-chat-home[data-visible="1"] .ag-prism-vessel-wrap{animation:ag-sb-hero-rise 260ms 20ms cubic-bezier(0.22,1,0.36,1) both}',
-    '@keyframes ag-sb-home-in{from{opacity:0;transform:translate3d(14px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-    '@keyframes ag-sb-hero-rise{from{opacity:.4;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-    '[data-ag-prism-canvas-fade="to-chat"]{animation:ag-sb-canvas-to-chat 230ms cubic-bezier(0.22,1,0.36,1) both}',
-    '[data-ag-prism-canvas-fade="to-code"]{animation:ag-sb-canvas-to-code 230ms cubic-bezier(0.22,1,0.36,1) both}',
-    '@keyframes ag-sb-canvas-to-chat{from{opacity:.42;transform:translate3d(10px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-    '@keyframes ag-sb-canvas-to-code{from{opacity:.42;transform:translate3d(-10px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
-    '.ag-prism-code-returning{animation:ag-sb-code-pane-in 240ms cubic-bezier(0.22,1,0.36,1) both}',
-    '@keyframes ag-sb-code-pane-in{from{opacity:0;transform:translate3d(-10px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
+    '.ag-prism-chat-home[data-visible="0"]{opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,10px,0) scale(.99);content-visibility:hidden}',
+    '.ag-prism-chat-home[data-visible="1"] .ag-prism-hero-head{animation:ag-sb-hero-rise 320ms var(--ag-sb-spring-spatial) both}',
+    '.ag-prism-chat-home[data-visible="1"] .ag-prism-vessel-wrap{animation:ag-sb-hero-rise 360ms 45ms var(--ag-sb-spring-spatial) both}',
+    '@keyframes ag-sb-hero-rise{from{opacity:0;transform:translate3d(0,12px,0) scale(.99)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}',
+    '[data-ag-prism-canvas-fade="to-chat"],[data-ag-prism-canvas-fade="to-code"]{animation:ag-sb-canvas-fade 240ms var(--ag-sb-spring-effect) both}',
+    '@keyframes ag-sb-canvas-fade{from{opacity:.32;transform:translate3d(0,4px,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
+    '.ag-prism-code-returning{animation:ag-sb-code-pane-in 220ms var(--ag-sb-spring-effect) both}',
+    '@keyframes ag-sb-code-pane-in{from{opacity:.24;transform:translate3d(-6px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}',
     '.ag-prism-chat-aura{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;transition:transform 480ms var(--ag-sb-spring-effect),filter 420ms var(--ag-sb-spring-effect)}',
     '.ag-prism-chat-aura[data-focused="1"]{transform:scale(.955);filter:brightness(1.14) saturate(1.08)}',
-    '.ag-prism-aura-orb{position:absolute;border-radius:50%;filter:blur(24px);will-change:transform,opacity;transition:background 460ms var(--ag-sb-spring-effect)}',
-    '.ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-a{width:680px;height:410px;left:calc(50% - 370px);top:calc(50% - 245px);background:radial-gradient(circle at 42% 48%,rgba(37,99,235,.36) 0%,rgba(49,134,255,.20) 44%,rgba(14,165,233,.08) 68%,transparent 78%);animation:ag-sb-breathe-a 8s ease-in-out infinite}',
-    '.ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-b{width:600px;height:360px;left:calc(50% - 200px);top:calc(50% - 170px);background:radial-gradient(circle at 55% 50%,rgba(0,180,216,.27) 0%,rgba(8,145,178,.16) 46%,rgba(16,185,129,.07) 68%,transparent 78%);animation:ag-sb-breathe-b 11.5s ease-in-out infinite alternate}',
-    '.ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-a{width:700px;height:420px;left:calc(50% - 360px);top:calc(50% - 245px);background:radial-gradient(circle at 46% 48%,rgba(50,121,249,.40) 0%,rgba(37,99,235,.22) 45%,rgba(29,78,216,.09) 68%,transparent 78%);animation:ag-sb-breathe-a 8s ease-in-out infinite}',
-    '.ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-b{width:580px;height:350px;left:calc(50% - 185px);top:calc(50% - 160px);background:radial-gradient(circle at 52% 48%,rgba(96,165,250,.24) 0%,rgba(56,189,248,.15) 48%,transparent 76%);animation:ag-sb-breathe-b 11.5s ease-in-out infinite alternate}',
-    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-a{background:radial-gradient(circle at 44% 48%,rgba(59,130,246,.18) 0%,rgba(96,165,250,.11) 48%,transparent 76%)}',
-    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-b{background:radial-gradient(circle at 54% 50%,rgba(20,184,166,.15) 0%,rgba(56,189,248,.09) 52%,transparent 76%)}',
-    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-a{background:radial-gradient(circle at 46% 48%,rgba(50,121,249,.19) 0%,rgba(96,165,250,.11) 50%,transparent 76%)}',
-    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-b{background:radial-gradient(circle at 52% 48%,rgba(56,189,248,.15) 0%,rgba(147,197,253,.10) 52%,transparent 76%)}',
+    '.ag-prism-aura-orb{position:absolute;border-radius:50%;transition:background 460ms var(--ag-sb-spring-effect)}',
+    '.ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-a{width:700px;height:430px;left:calc(50% - 380px);top:calc(50% - 255px);background:radial-gradient(ellipse at 44% 48%,rgba(37,99,235,.28) 0%,rgba(49,134,255,.16) 32%,rgba(14,165,233,.07) 54%,rgba(14,165,233,.02) 66%,transparent 76%);animation:ag-sb-breathe-a 8s ease-in-out infinite}',
+    '.ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-b{width:620px;height:380px;left:calc(50% - 210px);top:calc(50% - 180px);background:radial-gradient(ellipse at 55% 50%,rgba(0,180,216,.22) 0%,rgba(8,145,178,.13) 34%,rgba(16,185,129,.06) 54%,rgba(16,185,129,.015) 66%,transparent 76%);animation:ag-sb-breathe-b 11.5s ease-in-out infinite alternate}',
+    '.ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-a{width:720px;height:440px;left:calc(50% - 370px);top:calc(50% - 255px);background:radial-gradient(ellipse at 46% 48%,rgba(50,121,249,.32) 0%,rgba(37,99,235,.18) 34%,rgba(29,78,216,.08) 54%,rgba(29,78,216,.02) 66%,transparent 76%);animation:ag-sb-breathe-a 8s ease-in-out infinite}',
+    '.ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-b{width:600px;height:370px;left:calc(50% - 195px);top:calc(50% - 170px);background:radial-gradient(ellipse at 52% 48%,rgba(96,165,250,.20) 0%,rgba(56,189,248,.12) 36%,rgba(56,189,248,.04) 56%,transparent 74%);animation:ag-sb-breathe-b 11.5s ease-in-out infinite alternate}',
+    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-a{background:radial-gradient(ellipse at 44% 48%,rgba(59,130,246,.15) 0%,rgba(96,165,250,.09) 36%,rgba(96,165,250,.025) 58%,transparent 74%)}',
+    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="knowledge"] .ag-prism-orb-b{background:radial-gradient(ellipse at 54% 50%,rgba(20,184,166,.13) 0%,rgba(56,189,248,.075) 38%,rgba(56,189,248,.02) 58%,transparent 74%)}',
+    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-a{background:radial-gradient(ellipse at 46% 48%,rgba(50,121,249,.16) 0%,rgba(96,165,250,.09) 38%,rgba(96,165,250,.025) 58%,transparent 74%)}',
+    ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-chat-aura[data-kind="spark"] .ag-prism-orb-b{background:radial-gradient(ellipse at 52% 48%,rgba(56,189,248,.13) 0%,rgba(147,197,253,.08) 38%,rgba(147,197,253,.02) 58%,transparent 74%)}',
     '.ag-prism-chat-aura[data-paused="1"] .ag-prism-aura-orb,.ag-prism-chat-home[data-visible="0"] .ag-prism-aura-orb{animation-play-state:paused!important}',
     '@keyframes ag-sb-breathe-a{0%,100%{opacity:.74;transform:translate3d(-12px,-8px,0) scale(.93)}50%{opacity:1;transform:translate3d(12px,6px,0) scale(1.08)}}',
     '@keyframes ag-sb-breathe-b{0%{opacity:.78;transform:translate3d(20px,-10px,0) scale(.95)}100%{opacity:.98;transform:translate3d(-18px,12px,0) scale(1.06)}}',
@@ -310,19 +231,21 @@
     '.ag-prism-hero-eyebrow{font-family:var(--ag-sb-font-display);font-size:15.5px;font-weight:450;letter-spacing:-.01em;color:var(--ag-sb-muted)}',
     '.ag-prism-hero-h1{margin:0;font-family:var(--ag-sb-font-display);font-optical-sizing:auto;font-size:clamp(28px,2.9vw,34px);font-weight:400;letter-spacing:-.025em;line-height:1.24;color:var(--ag-sb-fg)}',
     '.ag-prism-vessel-wrap{position:relative;z-index:2;width:min(688px,100%);display:flex;flex-direction:column}',
-    '.ag-prism-vessel{position:relative;border-radius:26px;background:color-mix(in srgb,var(--ag-sb-container) 88%,transparent);backdrop-filter:blur(12px) saturate(125%);-webkit-backdrop-filter:blur(12px) saturate(125%);box-shadow:inset 0 1px 0 var(--ag-sb-specular),var(--ag-sb-shadow);transition:box-shadow 280ms var(--ag-sb-spring-effect),background-color 240ms var(--ag-sb-spring-effect),transform 240ms var(--ag-sb-spring-spatial)}',
+    '.ag-prism-vessel{position:relative;border-radius:26px;background:color-mix(in srgb,var(--ag-sb-container) 93%,transparent);box-shadow:inset 0 1px 0 var(--ag-sb-specular),var(--ag-sb-shadow);transition:box-shadow 280ms var(--ag-sb-spring-effect),background-color 240ms var(--ag-sb-spring-effect),transform 240ms var(--ag-sb-spring-spatial)}',
     '.ag-prism-vessel-wrap[data-focused="1"] .ag-prism-vessel{transform:translate3d(0,-1px,0)}',
-    '.ag-prism-vessel::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:4;opacity:0;background:conic-gradient(from var(--ag-sb-halo-angle),transparent 0deg,transparent 215deg,rgba(66,133,244,.58) 272deg,rgba(0,180,216,.48) 318deg,rgba(16,185,129,.26) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;transition:opacity 360ms var(--ag-sb-spring-effect);animation:ag-sb-halo 7.5s linear infinite;animation-play-state:paused}',
-    '.ag-prism-vessel-wrap[data-kind="spark"] .ag-prism-vessel::after{background:conic-gradient(from var(--ag-sb-halo-angle),transparent 0deg,transparent 205deg,rgba(50,121,249,.66) 262deg,rgba(96,165,250,.48) 300deg,rgba(16,185,129,.28) 326deg,rgba(251,191,36,.22) 342deg,rgba(248,113,113,.16) 352deg,transparent 360deg)}',
-    '.ag-prism-vessel-wrap[data-focused="1"] .ag-prism-vessel::after{opacity:1;animation-play-state:running}',
-    '@keyframes ag-sb-halo{from{--ag-sb-halo-angle:0deg}to{--ag-sb-halo-angle:360deg}}',
-    '.ag-prism-chat-input{position:relative;min-height:58px;max-height:176px;overflow-y:auto;padding:16px 20px 8px;outline:none;color:var(--ag-sb-fg);font-size:15px;line-height:1.56}',
+    '.ag-prism-vessel-halo{position:absolute;inset:0;border-radius:inherit;padding:1px;overflow:hidden;pointer-events:none;z-index:4;opacity:0;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box exclude,linear-gradient(#fff 0 0);transition:opacity 360ms var(--ag-sb-spring-effect)}',
+    '.ag-prism-vessel-halo::after{content:"";position:absolute;left:50%;top:50%;width:max(150%,760px);aspect-ratio:1/1;transform:translate3d(-50%,-50%,0) rotate(120deg);background:conic-gradient(from 0deg,transparent 0deg,transparent 215deg,rgba(66,133,244,.58) 272deg,rgba(0,180,216,.48) 318deg,rgba(16,185,129,.26) 342deg,transparent 360deg);animation:ag-sb-halo 7.5s linear infinite;animation-play-state:paused}',
+    '.ag-prism-vessel-wrap[data-kind="spark"] .ag-prism-vessel-halo::after{background:conic-gradient(from 0deg,transparent 0deg,transparent 205deg,rgba(50,121,249,.66) 262deg,rgba(96,165,250,.48) 300deg,rgba(16,185,129,.28) 326deg,rgba(251,191,36,.22) 342deg,rgba(248,113,113,.16) 352deg,transparent 360deg)}',
+    '.ag-prism-vessel-wrap[data-focused="1"] .ag-prism-vessel-halo{opacity:1}',
+    '.ag-prism-vessel-wrap[data-focused="1"] .ag-prism-vessel-halo::after{animation-play-state:running}',
+    '@keyframes ag-sb-halo{from{transform:translate3d(-50%,-50%,0) rotate(0deg)}to{transform:translate3d(-50%,-50%,0) rotate(360deg)}}',
+    '.ag-prism-chat-input{min-height:58px;max-height:176px;overflow-y:auto;padding:16px 20px 8px;outline:none;color:var(--ag-sb-fg);font-size:15px;line-height:1.56}',
     '.ag-prism-chat-input:focus,.ag-prism-chat-input:focus-visible{outline:none;box-shadow:none}',
-    '.ag-prism-chat-input:empty::before{content:attr(data-placeholder);color:var(--ag-sb-dim);pointer-events:none;padding-left:6px}',
+    '.ag-prism-chat-input:empty::before{content:attr(data-placeholder);color:var(--ag-sb-dim);pointer-events:none}',
     '.ag-prism-chat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 11px}',
     '.ag-prism-chat-bar-g{display:inline-flex;align-items:center;gap:6px;min-width:0}',
     '.ag-prism-subseg{position:relative;display:inline-grid;grid-template-columns:repeat(2,minmax(74px,1fr));padding:3px;border-radius:999px;background:var(--ag-sb-pill-track)}',
-    '.ag-prism-subslider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ag-sb-pill-thumb);box-shadow:inset 0 1px 0 var(--ag-sb-specular),0 1px 6px rgba(0,0,0,.18);transform:translate3d(0,0,0);transition:transform 280ms var(--ag-sb-spring-spatial);pointer-events:none;will-change:transform}',
+    '.ag-prism-subslider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ag-sb-pill-thumb);box-shadow:inset 0 1px 0 var(--ag-sb-specular),0 1px 6px rgba(0,0,0,.18);transform:translate3d(0,0,0);transition:transform 280ms var(--ag-sb-spring-spatial);pointer-events:none}',
     '.ag-prism-subseg[data-submode="spark"] .ag-prism-subslider{transform:translate3d(100%,0,0)}',
     '.ag-prism-subbtn{position:relative;z-index:1;appearance:none;border:none;background:transparent;color:var(--ag-sb-dim);height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color 160ms var(--ag-sb-spring-effect),transform 150ms var(--ag-sb-spring-spatial)}',
     '.ag-prism-subbtn[data-active="1"],.ag-prism-subbtn:hover{color:var(--ag-sb-fg)}',
@@ -339,7 +262,7 @@
     '.ag-prism-tray-over{overflow:hidden;border-radius:0 0 26px 26px}',
     '.ag-prism-tray-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 11px;border-radius:0 0 26px 26px;background:color-mix(in srgb,var(--ag-sb-tray) 92%,transparent);border-top:1px solid var(--ag-sb-hairline);font-size:12px;color:var(--ag-sb-muted);transform:translate3d(0,-10px,0);opacity:0;transition:transform 300ms var(--ag-sb-spring-spatial),opacity 220ms var(--ag-sb-spring-effect)}',
     '.ag-prism-vessel-wrap[data-spark-tray="1"] .ag-prism-tray-bar{transform:translate3d(0,0,0);opacity:1}',
-    '.ag-prism-sidebar-popover{position:fixed;z-index:2147483000;min-width:224px;max-width:336px;padding:7px;border-radius:18px;background:var(--ag-sb-popover);border:1px solid var(--ag-sb-hairline);box-shadow:0 14px 40px rgba(0,0,0,.38);backdrop-filter:blur(20px) saturate(140%);color:var(--ag-sb-fg);font-family:var(--ag-sb-font-display);display:flex;flex-direction:column;gap:2px;animation:ag-sb-pop-in 220ms var(--ag-sb-spring-spatial) both}',
+    '.ag-prism-sidebar-popover{position:fixed;z-index:2147483000;min-width:224px;max-width:336px;padding:7px;border-radius:18px;background:var(--ag-sb-popover);border:1px solid var(--ag-sb-hairline);box-shadow:0 14px 40px rgba(0,0,0,.38);backdrop-filter:blur(20px) saturate(140%);color:var(--ag-sb-fg);font-family:var(--ag-sb-font-display);display:flex;flex-direction:column;gap:2px;animation:ag-sb-pop-in 220ms var(--ag-sb-spring-spatial) both}@supports (anchor-name:--a){.ag-prism-sidebar-popover[data-ag-anchor="1"]{inset:auto;margin:6px 0 0 0;position-anchor:--ag-sb-pop-anchor;top:anchor(bottom);left:anchor(left);position-try-fallbacks:flip-block,flip-inline}.ag-prism-sidebar-popover[data-ag-anchor="1"][data-prefer-above="1"]{top:auto;bottom:anchor(top);margin:0 0 8px 0}}',
     '.ag-prism-model-popover{width:316px}',
     '@keyframes ag-sb-pop-in{from{opacity:0;transform:translate3d(0,6px,0) scale(.95)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}',
     '.ag-prism-menu-btn{appearance:none;border:none;background:transparent;color:var(--ag-sb-fg);min-height:32px;padding:6px 10px;border-radius:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-family:inherit;cursor:pointer;width:100%;text-align:left;transition:background-color 140ms ease,transform 140ms var(--ag-sb-spring-spatial)}',
@@ -370,7 +293,7 @@
     '.ag-prism-menu-note{padding:5px 10px 3px;font-size:11px;font-weight:500;letter-spacing:.02em;line-height:1.45;color:var(--ag-sb-dim)}',
     '.ag-prism-sb-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483100;padding:8px 16px;border-radius:999px;background:var(--ag-sb-popover);border:1px solid var(--ag-sb-hairline);box-shadow:0 10px 30px rgba(0,0,0,.32);color:var(--ag-sb-fg);font-size:12px;font-family:var(--ag-sb-font-display);animation:ag-sb-toast-in 240ms var(--ag-sb-spring-spatial) both}',
     '@keyframes ag-sb-toast-in{from{opacity:0;transform:translate(-50%,10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}',
-    '.ag-prism-modal-backdrop{position:fixed;inset:0;z-index:2147483050;background:rgba(0,0,0,.52);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;animation:ag-sb-fade-in 180ms ease both}',
+    '.ag-prism-modal-backdrop{position:fixed;inset:0;z-index:2147483050;background:radial-gradient(ellipse at 50% 42%,rgba(8,10,16,.56) 0%,rgba(4,6,10,.72) 100%);display:flex;align-items:center;justify-content:center;padding:20px;animation:ag-sb-fade-in 180ms ease both}',
     '@keyframes ag-sb-fade-in{from{opacity:0}to{opacity:1}}',
     '.ag-prism-modal{width:min(416px,100%);border-radius:24px;padding:22px 22px 18px;background:var(--ag-sb-popover);border:1px solid var(--ag-sb-hairline);box-shadow:0 24px 64px rgba(0,0,0,.46);color:var(--ag-sb-fg);font-family:var(--ag-sb-font-display);display:flex;flex-direction:column;gap:12px;animation:ag-sb-pop-in 240ms var(--ag-sb-spring-spatial) both}',
     '.ag-prism-modal-title{margin:0;font-size:16px;font-weight:550;letter-spacing:-.01em;color:var(--ag-sb-fg)}',
@@ -390,7 +313,7 @@
     ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-modal-btn[data-variant="danger"]{background:rgba(179,38,30,.10);color:#b3261e}',
     '.ag-prism-modal-btn[data-variant="ghost"]{background:transparent;color:var(--ag-sb-dim)}',
     '.ag-prism-modal-btn[data-variant="ghost"]:hover{background:var(--ag-sb-hover);color:var(--ag-sb-fg)}',
-    '/* Google Gemini 官方网页端风格的 Chat 运行会话页布局（严格限定 html[data-ag-prism-mode="chat"]，切回 Code 零污染） */',
+    '/* Chat mode layout */',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-ag-cs-conv-seat="1"]:not([data-has-browser-hole="true"]){background-color:var(--ag-sb-canvas)!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="conversation-view"]::before{display:none!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] .ag-cs-conv-aura-host,html[data-ag-cs-style][data-ag-prism-mode="chat"] .ag-cs-dual-stage,html[data-ag-cs-style][data-ag-prism-mode="chat"] .ag-cs-crab,html[data-ag-cs-style][data-ag-prism-mode="chat"] .ag-cs-prism-rim-cv{display:none!important}',
@@ -400,20 +323,15 @@
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="user-message-bubble"]{border-radius:22px 22px 6px 22px!important;border:none!important;background:var(--ag-sb-container)!important;box-shadow:none!important;padding:11px 18px!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="agent-input-box"]{position:relative!important;z-index:60!important;background:transparent!important;padding-top:26px!important;padding-bottom:10px!important;overflow:visible!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox{position:relative!important;z-index:60!important;width:100%!important;max-width:min(760px,calc(100% - 28px))!important;min-width:0!important;margin:0 auto 10px!important;background:transparent!important;border:none!important;box-shadow:none!important;overflow:visible!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card{position:relative!important;width:100%!important;box-sizing:border-box!important;border-radius:28px!important;padding:10px 8px 7px!important;background:var(--ag-sb-container)!important;background-image:none!important;border:1px solid var(--ag-sb-hairline)!important;box-shadow:var(--ag-sb-shadow),inset 0 1px 0 var(--ag-sb-specular)!important;overflow:visible!important;transition:border-color 200ms ease,box-shadow 240ms ease,background-color 200ms ease!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card{position:static!important;width:100%!important;box-sizing:border-box!important;border-radius:28px!important;padding:12px 14px 10px 18px!important;background:var(--ag-sb-container)!important;background-image:none!important;border:1px solid var(--ag-sb-hairline)!important;box-shadow:var(--ag-sb-shadow),inset 0 1px 0 var(--ag-sb-specular)!important;overflow:visible!important;transition:border-color 200ms ease,box-shadow 240ms ease,background-color 200ms ease!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card::before{display:none!important;content:none!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card:focus-within{border-color:color-mix(in srgb,var(--ag-sb-active-anchor) 42%,transparent)!important;box-shadow:var(--ag-sb-focus-shadow),0 0 0 1px color-mix(in srgb,var(--ag-sb-active-anchor) 20%,transparent),inset 0 1px 0 var(--ag-sb-specular)!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card [data-lexical-editor="true"]{min-height:40px!important;font-size:14px!important;line-height:22px!important;padding:8px!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder],html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute{top:8px!important;left:14px!important;font-size:14px!important;line-height:22px!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"问点什么…"!important;color:var(--ag-sb-dim)!important;font-size:14px!important;line-height:22px!important;font-family:var(--ag-sb-font-display)!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"交给我一件要处理的事务…"!important}',
-    'html[data-ag-cs-style][data-ag-cs-lang="zh-TW"][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"問點什麼…"!important}',
-    'html[data-ag-cs-style][data-ag-cs-lang="zh-TW"][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:"交給我一件要處理的事務…"!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card [data-lexical-editor="true"]{min-height:44px!important;font-size:15px!important;line-height:1.56!important;padding-top:2px!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:var(--ag-sb-ph-pure,"Ask anything...")!important;color:var(--ag-sb-dim)!important;font-size:15px!important;font-family:var(--ag-sb-font-display)!important}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p[data-ag-cs-placeholder]::before{content:var(--ag-sb-ph-spark,"Give me a task to handle...")!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder]){color:transparent!important}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"问点什么…";color:var(--ag-sb-dim);font-size:14px;line-height:22px;font-family:var(--ag-sb-font-display)}',
-    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"交给我一件要处理的事务…"}',
-    'html[data-ag-cs-style][data-ag-cs-lang="zh-TW"][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"問點什麼…"}',
-    'html[data-ag-cs-style][data-ag-cs-lang="zh-TW"][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:"交給我一件要處理的事務…"}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:var(--ag-sb-ph-pure,"Ask anything...");color:var(--ag-sb-dim);font-size:15px;font-family:var(--ag-sb-font-display)}',
+    'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="spark"] #antigravity\\.agentSidePanelInputBox .surface-composer-card p.pointer-events-none.absolute:not([data-ag-cs-placeholder])::before{content:var(--ag-sb-ph-spark,"Give me a task to handle...")}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] .z-10[data-ag-cs-input-layer="1"]{z-index:60!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="toggle-overview-panel"],html[data-ag-cs-style][data-ag-prism-mode="chat"] [data-testid="titlebar-more-actions"]{display:none!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-kind="pure"] [data-testid="conversation-view"] button.tabular-nums{font-size:12.5px!important;min-height:26px!important;padding:2px 8px!important;color:var(--ag-sb-dim)!important;opacity:.84!important;border-radius:999px!important;transition:opacity 160ms ease,color 160ms ease,background-color 160ms ease!important}',
@@ -422,7 +340,7 @@
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .agy-composer-footer{position:static!important;padding:6px 2px 2px!important;gap:8px!important;min-height:34px!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox .agy-composer-footer>:is(#ag-prism-pulse-bar,[data-ag-prism-pulse-bar],#ag-pulse-status-bar):not([hidden]):not([data-ag-prism-hidden="1"]),html[data-ag-cs-style][data-ag-cs-composer="on"][data-ag-prism-mode="chat"]:not([data-ag-cs-telemetry="off"]) #antigravity\\.agentSidePanelInputBox .agy-composer-footer>:is(#ag-prism-pulse-bar,[data-ag-prism-pulse-bar],#ag-pulse-status-bar):not([hidden]):not([data-ag-prism-hidden="1"]){position:absolute!important;bottom:calc(100% + 7px)!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;display:inline-flex!important;align-items:center!important;height:22px!important;padding:0 10px!important;border-radius:999px!important;background:var(--ag-sb-container)!important;border:1px solid var(--ag-sb-hairline)!important;backdrop-filter:none!important;opacity:1!important;font-size:11px!important;white-space:nowrap!important;z-index:45!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"][data-ag-prism-chat-telemetry="off"] #antigravity\\.agentSidePanelInputBox .agy-composer-footer>:is(#ag-prism-pulse-bar,[data-ag-prism-pulse-bar],#ag-pulse-status-bar):not([hidden]):not([data-ag-prism-hidden="1"]),html[data-ag-cs-style][data-ag-cs-composer="on"][data-ag-prism-mode="chat"][data-ag-prism-chat-telemetry="off"] #antigravity\\.agentSidePanelInputBox .agy-composer-footer>:is(#ag-prism-pulse-bar,[data-ag-prism-pulse-bar],#ag-pulse-status-bar):not([hidden]):not([data-ag-prism-hidden="1"]){display:none!important}',
-    '.ag-prism-chat-topbar-acts{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding-right:4px;font-family:var(--ag-sb-font-display);animation:ag-sb-pop-in 240ms var(--ag-sb-spring-spatial) both}',
+    '.ag-prism-chat-topbar-acts{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding-right:4px;font-family:var(--ag-sb-font-display)}',
     '.ag-prism-chat-topbar-btn{appearance:none;border:none;background:transparent;color:var(--ag-sb-dim);width:28px;height:28px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 140ms ease,color 140ms ease,transform 140ms var(--ag-sb-spring-spatial)}',
     '.ag-prism-chat-topbar-btn:hover{background:var(--ag-sb-hover);color:var(--ag-sb-fg)}',
     '.ag-prism-chat-topbar-btn[data-active="1"]{color:var(--ag-sb-active-anchor)}',
@@ -445,7 +363,7 @@
     '.ag-prism-sb-time-lbl{padding:8px 10px 2px;font-size:10.5px;font-weight:500;letter-spacing:.03em;color:var(--ag-sb-dim);opacity:.78}',
     '.ag-prism-sb-dropzone{transition:background-color 140ms ease,box-shadow 140ms ease,border-color 140ms ease}',
     '.ag-prism-sb-dropzone[data-drop-active="1"]{background:var(--ag-sb-active-pill)!important;box-shadow:inset 0 0 0 1.5px var(--ag-sb-active-anchor)!important;border-radius:10px}',
-    '.ag-prism-sb-pin-drop{margin:2px 4px 4px;padding:5px 10px;border-radius:10px;border:1px dashed var(--ag-sb-hairline);font-size:11px;color:var(--ag-sb-dim);display:flex;align-items:center;gap:6px;transition:all 150ms ease}',
+    '.ag-prism-sb-pin-drop{margin:2px 4px 4px;padding:5px 10px;border-radius:10px;border:1px dashed var(--ag-sb-hairline);font-size:11px;color:var(--ag-sb-dim);display:flex;align-items:center;gap:6px;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease,box-shadow 150ms ease,opacity 150ms ease}',
     '.ag-prism-sb-row[data-dragging="1"]{opacity:.42}',
     '.ag-prism-sb-check{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--ag-sb-dim);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:background-color 140ms ease,border-color 140ms ease}',
     '.ag-prism-sb-check[data-checked="1"]{background:var(--ag-sb-active-anchor);border-color:var(--ag-sb-active-anchor);color:#0f172a}',
@@ -465,7 +383,7 @@
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox [data-testid="model-selector-trigger"]:hover{background:var(--ag-sb-hover)!important;color:var(--ag-sb-fg)!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox [data-testid="send-button"]{width:34px!important;height:34px!important;border-radius:999px!important;background:var(--ag-sb-send-ready-bg)!important;color:var(--ag-sb-send-ready-fg)!important}',
     'html[data-ag-cs-style][data-ag-prism-mode="chat"] #antigravity\\.agentSidePanelInputBox [data-testid="send-button"]:disabled{background:var(--ag-sb-send-idle-bg)!important;color:var(--ag-sb-send-idle-fg)!important}',
-    '.ag-prism-chat-policy-chip{position:absolute;bottom:calc(100% + 7px);right:4px;z-index:29;appearance:none;border:1px solid var(--ag-sb-hairline);background:color-mix(in srgb,var(--ag-sb-container) 82%,transparent);backdrop-filter:blur(10px);color:var(--ag-sb-muted);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;font-family:var(--ag-sb-font-display);cursor:pointer;opacity:.68;animation:ag-sb-pop-in 240ms var(--ag-sb-spring-spatial) both;transition:opacity 160ms ease,background-color 160ms ease,color 160ms ease,border-color 160ms ease,transform 140ms var(--ag-sb-spring-spatial)}',
+    '.ag-prism-chat-policy-chip{position:absolute;bottom:calc(100% + 7px);right:4px;z-index:29;appearance:none;border:1px solid var(--ag-sb-hairline);background:color-mix(in srgb,var(--ag-sb-container) 82%,transparent);backdrop-filter:blur(10px);color:var(--ag-sb-muted);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;font-family:var(--ag-sb-font-display);cursor:pointer;opacity:.68;transition:opacity 160ms ease,background-color 160ms ease,color 160ms ease,border-color 160ms ease,transform 140ms var(--ag-sb-spring-spatial)}',
     '.ag-prism-chat-policy-chip:hover{opacity:1;background:var(--ag-sb-high);color:var(--ag-sb-fg);border-color:color-mix(in srgb,var(--ag-sb-active-anchor) 35%,transparent)}',
     '.ag-prism-chat-policy-chip:active{transform:scale(.95)}',
     '.ag-prism-chat-policy-dot{width:6px;height:6px;border-radius:999px;background:var(--ag-sb-active-anchor);flex-shrink:0}',
@@ -498,133 +416,17 @@
     '.ag-prism-switch[data-checked="1"]::after{transform:translate3d(16px,0,0);background:#0f172a}',
     ':is(html.light,html[data-theme="light"],html[data-ag-cs-theme="light"],body:is(.theme-light,.light-theme,.light)) .ag-prism-switch[data-checked="1"]::after{background:#ffffff}',
     '.ag-prism-policy-empty{font-size:11.5px;color:var(--ag-sb-dim);padding:4px}',
-    'html[data-ag-cs-motion="off"] .ag-prism-aura-orb,html[data-ag-cs-motion="off"] .ag-prism-vessel::after,html[data-ag-cs-motion="off"] .ag-prism-sb-spin,html[data-ag-cs-motion="off"] .ag-prism-sb-dot,html[data-ag-cs-motion="off"] .ag-prism-sb-slider,html[data-ag-cs-motion="off"] .ag-prism-sb-mode-btn>svg,html[data-ag-cs-motion="off"] .ag-prism-chat-pane,html[data-ag-cs-motion="off"] .ag-prism-sb-list,html[data-ag-cs-motion="off"] .ag-prism-chat-home,html[data-ag-cs-motion="off"] .ag-prism-hero-head,html[data-ag-cs-motion="off"] .ag-prism-vessel-wrap,html[data-ag-cs-motion="off"] .ag-prism-starter-chips,html[data-ag-cs-motion="off"] [data-ag-prism-canvas-fade],html[data-ag-cs-motion="off"] .ag-prism-code-returning,html[data-ag-cs-motion="off"] .ag-prism-chat-topbar-acts,html[data-ag-cs-motion="off"] .ag-prism-chat-policy-chip,html[data-ag-cs-motion="off"] .ag-prism-modal-backdrop,html[data-ag-cs-motion="off"] .ag-prism-modal{animation:none!important;transition:none!important}',
+    'html[data-ag-cs-motion="off"] .ag-prism-aura-orb,html[data-ag-cs-motion="off"] .ag-prism-vessel-halo,html[data-ag-cs-motion="off"] .ag-prism-vessel-halo::after,html[data-ag-cs-motion="off"] .ag-prism-sb-spin,html[data-ag-cs-motion="off"] .ag-prism-sb-dot,html[data-ag-cs-motion="off"] .ag-prism-chat-pane,html[data-ag-cs-motion="off"] .ag-prism-hero-head,html[data-ag-cs-motion="off"] .ag-prism-vessel-wrap,html[data-ag-cs-motion="off"] [data-ag-prism-canvas-fade],html[data-ag-cs-motion="off"] .ag-prism-code-returning,html[data-ag-cs-motion="off"] .ag-prism-modal-backdrop,html[data-ag-cs-motion="off"] .ag-prism-modal{animation:none!important;transition:none!important}',
+    'html[data-ag-cs-style][data-ag-cs-win-blur="1"]:is([data-ag-cs-perf-mode="performance"],[data-ag-cs-perf-mode="eco"]) .ag-prism-vessel-halo::after,html[data-ag-cs-style][data-ag-cs-win-blur="1"]:is([data-ag-cs-perf-mode="performance"],[data-ag-cs-perf-mode="eco"]) :is(.ag-prism-aura-orb,.ag-prism-sb-spin,.ag-prism-sb-dot){animation-play-state:paused!important}',
+    'html[data-ag-cs-style]:is([data-ag-cs-perf-mode="performance"],[data-ag-cs-motion="off"]) :is(.ag-prism-sidebar-popover,.ag-prism-chat-policy-chip){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--ag-sb-container)!important;opacity:.98}',
   ].join('');
 
   let brandUidSeq = 1;
-  let activeUiLang = 'zh-CN';
-
-  const ZH_TW_PHRASE_PAIRS = [
-    ['工作文件夹', '工作資料夾'],
-    ['子文件夹', '子資料夾'],
-    ['文件夹', '資料夾'],
-    ['新建对话', '新增對話'],
-    ['暂无对话', '尚無對話'],
-    ['润色文字', '潤飾文字'],
-    ['写作润色', '寫作潤飾'],
-    ['润色', '潤飾'],
-    ['联网查资料', '連網查資料'],
-    ['联网检索', '連網檢索'],
-    ['联网搜索', '連網搜尋'],
-    ['联网', '連網'],
-    ['能力与扩展', '能力與擴充'],
-    ['扩展插件', '擴充外掛'],
-    ['开发扩展', '開發擴充'],
-    ['与扩展', '與擴充'],
-    ['项插件', '項外掛'],
-    ['插件', '外掛'],
-    ['内置', '內建'],
-    ['剪贴板', '剪貼簿'],
-    ['回车创建', '按 Enter 建立'],
-    ['重命名', '重新命名'],
-    ['默认', '預設'],
-    ['菜单', '選單'],
-    ['响应式', '響應式'],
-    ['响应', '回應'],
-    ['质量', '品質'],
-    ['信息', '資訊'],
-    ['代码', '程式碼'],
-    ['编程', '程式開發'],
-    ['项目', '專案'],
-    ['纯文本', '純文字'],
-    ['本地磁盘', '本機磁碟'],
-    ['本地文件', '本機檔案'],
-    ['本地目录', '本機目錄'],
-    ['本地', '本機'],
-    ['目录文件', '目錄檔案'],
-    ['文件整理', '檔案整理'],
-    ['文件与事务', '檔案與事務'],
-    ['文件内容', '檔案內容'],
-    ['文件名', '檔案名稱'],
-    ['原始文件', '原始檔案'],
-    ['图片和文件', '圖片與檔案'],
-    ['图片 / 文件', '圖片／檔案'],
-    ['个文件', '個檔案'],
-    ['里的文件', '裡的檔案'],
-    ['内的文件', '內的檔案'],
-    ['磁盘文件夹中的文件', '磁碟資料夾中的檔案'],
-    ['拖文件', '拖曳檔案'],
-    ['受控文件', '受控檔案'],
-    ['附加文件', '附加檔案'],
-    ['文档', '文件'],
-    ['搜索', '搜尋'],
-    ['多选批量管理', '多選批次管理'],
-    ['批量', '批次'],
-    ['安全保护', '安全保護'],
-    ['共享目录 · 已保护', '共享目錄 · 已保護'],
-    ['已保护', '已保護'],
-    ['保护', '保護'],
-    ['设置', '設定'],
-    ['导出', '匯出'],
-    ['导入', '匯入'],
-    ['打开', '開啟'],
-    ['跳过', '略過'],
-    ['消息', '訊息'],
-    ['置顶', '置頂'],
-    ['已归档', '已封存'],
-    ['归档', '封存'],
-    ['恢复', '恢復'],
-    ['复制', '複製'],
-    ['干净', '乾淨'],
-    ['采用', '採用'],
-    ['加载', '載入'],
-    ['检测', '偵測'],
-  ];
-  const ZH_CN_CHARS =
-    '与专业个为么义乐习书买乱争于云亚产亩亲仅从仑仓们价众优伙会伟传伤伦伪伯估伴伸似但位低住体何余佛作你佣佩佳使例供依侠侣侦侧侨侮侯侵便促俄俊俗保信俩俭修俯俱俸俺倍倒候借倡倦债值倾假偎偏做停健偶偷偿傅储催傲傻像僧儒儿允元兄充兆先光克免兑兔儿入全两八公六兰共关兴兵其具典兹养兼兽内冈册再冒写军农冠冬冰冲决况冻冷准凉凌减凑凛几凡凤凭凯击函凿刀分切刊刑划列刘则刚创初判利删别刮到制刷券刹刺刻刽剂剃削前剑剔剖剥剧剩剪副割剽剿力劝办功加务劣动助努劫励劲劳势勃勇勉勋勒动勘募勤勾勿包匆匈化北匙匝匠匡匣匪汇匹区医华协单卖南博占卡卢卫印危即却卵卷卸卿厂厄厅历厉压厌厕厘厚原厢厥厦厨厩去县参又叉及友双反发叔取受变叙叛叠口古句另只叫召叮可台史右叶号司叹叻叼叽吁吃各合吉同名后吏吐向吓吕吗君吝吞吟吠否吧吨吩含听吭吮启吱吴吵吸吹吻吼呀吕呃呆呈告呐呒员呖呗呕呙呛呜呢呤呦周味呵呶呷呸呼命咀咁咂咄咆咋和咎咏咐咒咔咕咖咙咚咛咝咣咤咦咧咨咩咪咫咬咯咱咳咸咽哀品哄哆哇哈哉哌响哎哏哐哑哒哓哔哕哗哙哚哜哝哟哥哦哩哪哭哮哲哳哺哼哽哿唁唆唇唉唏唐唑唔唛唠唢唣唤唧唪唬售唯唱唳唷唼唾唿啁啃啄商啉啊啐啕啖啜啡啤啥啦啧啪啬啭啮啰啸喷喽喾嗫呵嗔嗦嗨嗯嗳嗷嗽嗾嘀嘁嘈嘉嘌嘎嘏嘘嘛嘞嘟嘣嘤嘧嘬嘭嘱嘲嘴嘶嘹嘻嘿噌噍噎噔噗噘噙噜噢噤器噩噪噫噬噱噶噻噼嚅嚆嚎嚏擦嚣不断地显设设置对话选择进输入创建缓暂顶条项删复恢导败请帮把这段得清检总点讲通懂比喻张图画风求先看当里清录单类建汇总读主提炼核结办排程定起草结题适大多深思复难长写均稳综步快兼顾速答轻效料读欢回随始今需做什从哪探聊新想有可问或交件要处务纯零调任外挂或令按网页支生及解户动供附绑受控编整协创白名挂载服放行扩未开直作通专流知解梳讨运独净并码境除会显启用否声称仓执系终用能真诚虚构助指范严访敏配自高险操前须征同全认模意附切强享受护管重导出标取永彻底消记跳可改夹空选仅解关盘原系绑移剪贴板停请求回根拖此快回车天内早放预安全提示磁盘选定开启关闭隐藏重新开启大小限制跳过超过单条消息最多截图资归议档论时数杂极给辑识环应库统纳规围确换无许语沟达惯忆级钩载周荐装测触拦绪状态简洁将续该经没联绝览';
-  const ZH_TW_CHARS =
-    '與專業個為麼義樂習書買亂爭於雲亞產畝親僅從侖倉們價眾優夥會偉傳傷倫偽伯估伴伸似但位低住體何餘佛作你傭佩佳使例供依俠侶偵側僑侮侯侵便促俄俊俗保信倆儉修俯俱俸俺倍倒候借倡倦債值傾假偎偏做停健偶偷償傅儲催傲傻像僧儒兒允元兄充兆先光克免兌兔兒入全兩八公六蘭共關興兵其具典茲養兼獸內岡冊再冒寫軍農冠冬冰沖決況凍冷準涼凌減湊凜幾凡鳳憑凱擊函鑿刀分切刊刑劃列劉則剛創初判利刪別刮到制刷券剎刺刻劊劑剃削前劍剔剖剝劇剩剪副割剽剿力勸辦功加務劣動助努劫勵勁勞勢勃勇勉勳勒動勘募勤勾勿包匆匈化北匙匝匠匡匣匪匯匹區醫華協單賣南博佔卡盧衛印危即卻卵卷卸卿廠厄廳歷厲壓厭廁釐厚原廂厥廈廚廄去縣參又叉及友雙反發叔取受變敘叛疊口古句另只叫召叮可台史右葉號司嘆叻叼嘰籲吃各合吉同名後吏吐向嚇呂嗎君吝吞吟吠否吧噸吩含聽吭吮啟吱吳吵吸吹吻吼呀呂呃呆呈告吶嘸員嚦唄嘔咼嗆嗚呢呤呦周味呵呶呷呸呼命咀咁咂咄咆咋和咎詠咐咒咔咕咖嚨咚嚀噝咣吒咦咧咨咩咪咫咬咯咱咳鹹咽哀品哄哆哇哈哉哌響哎哏哐啞噠嘵嗶噦嘩噲哚嚌噥喲哥哦哩哪哭哮哲唓哺哼哽哿唁唆唇唉唏唐唑唔嘜嘮嗩唕喚唧唪唬售唯唱唳唷唼唾唿啁啃啄商啉啊啐啕啖啜啡啤啥啦嘖啪嗇囀嚙囉嘯噴嘍嚳囁呵嗔嗦嗨嗯噯嗷嗽嗾嘀嘁嘈嘉嘌嘎嘏噓嘛嘞嘟嘣嚶嘧嘬嘭囑嘲嘴嘶嘹嘻嘿噌噍噎噔噗噘噙嚕噢噤器噩噪噫噬噱噶噻噼嚅嚆嚎嚏擦囂不斷地顯設設置對話選擇進輸入創建緩暫頂條項刪復恢導敗請幫把這段得清檢總點講通懂比喻張圖畫風求先看當裡清錄單類建彙總讀主提煉核結辦排程定起草結題適大多深思複難長寫均穩綜步快兼顧速答輕效料讀歡回隨始今需做什從哪探聊新想有可問或交件要處務純零調任外掛或令按網頁支生及解戶動供附綁受控編整協創白名掛載服放行擴未開直作通專流知解梳討運獨淨並碼境除會顯啟用否聲稱倉執系終用能真誠虛構助指範嚴訪敏配自高險操前須徵同全認模意附切強享受護管重導出標取永徹底消記跳可改夾空選僅解關盤原系綁移剪貼板停請求回根拖此快回車天內早放預安全提示磁盤選定開啟關閉隱藏重新開啟大小限制跳過超過單條消息最多截圖資歸議檔論時數雜極給輯識環應庫統納規圍確換無許語溝達慣憶級鉤載週薦裝測觸攔緒狀態簡潔將續該經沒聯絕覽';
-
-  const ZH_TW_CHAR_MAP = new Map();
-  for (let i = 0; i < Math.min(ZH_CN_CHARS.length, ZH_TW_CHARS.length); i++) {
-    if (ZH_CN_CHARS[i] !== ZH_TW_CHARS[i]) {
-      ZH_TW_CHAR_MAP.set(ZH_CN_CHARS[i], ZH_TW_CHARS[i]);
-    }
-  }
-
-  function isZhTwActive() {
-    if (activeUiLang === 'zh-TW') return true;
-    try {
-      if (typeof document !== 'undefined' && document.documentElement && typeof document.documentElement.getAttribute === 'function') {
-        const dl = document.documentElement.getAttribute('data-ag-cs-lang');
-        if (dl && normalizeLang(dl) === 'zh-TW') {
-          activeUiLang = 'zh-TW';
-          return true;
-        }
-      }
-    } catch {}
-    return false;
-  }
-
-  function toZhTwUi(input) {
-    if (typeof input !== 'string' || !input || !isZhTwActive()) return input;
-    let out = input;
-    for (let i = 0; i < ZH_TW_PHRASE_PAIRS.length; i++) {
-      const [cn, tw] = ZH_TW_PHRASE_PAIRS[i];
-      if (out.includes(cn)) out = out.split(cn).join(tw);
-    }
-    let res = '';
-    for (let i = 0; i < out.length; i++) {
-      const ch = out[i];
-      res += ZH_TW_CHAR_MAP.get(ch) || ch;
-    }
-    return res;
-  }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
-    if (text !== undefined && text !== null) node.textContent = toZhTwUi(String(text));
+    if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
   }
 
@@ -681,9 +483,14 @@
 
   function normalizeLang(raw) {
     const s = String(raw || 'zh-CN').trim().toLowerCase();
-    if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-hant') return 'zh-TW';
-    if (s === 'yue' || s === 'zh-yue') return 'yue';
+    if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo' || s === 'zh-hant' || s.startsWith('zh-hant')) return 'zh-TW';
+    if (s === 'yue' || s.startsWith('yue-') || s === 'zh-yue' || s.includes('cantonese')) return 'zh-CN';
     if (s.startsWith('ja')) return 'ja';
+    if (s.startsWith('ko')) return 'ko';
+    if (s.startsWith('es')) return 'es';
+    if (s.startsWith('fr')) return 'fr';
+    if (s.startsWith('de')) return 'de';
+    if (s.startsWith('tr') || s === 'turkish' || s === 'türkçe') return 'tr';
     if (s.startsWith('en')) return 'en';
     return 'zh-CN';
   }
@@ -752,46 +559,14 @@
     let activeModal = null;
     let toastTimer = null;
     let canvasFadeTimer = null;
-    let segSwitchTimer = null;
-    let sidebarEnterTimer = null;
-    let codeReturnTimer = null;
-    let chatHomeHibernateTimer = null;
-    let deferredPrismSyncTimer = null;
-    let deferredRouteTimer = null;
-    let modeTransitionUntil = 0;
     let composerChipTimer = null;
     let syncTimer = null;
     let probeTimer = null;
     let probeAttempts = 0;
 
-    // 动态读取的宿主插件与 MCP 目录（零硬编码私密名称，全部运行时按需拉取）
     let cachedStartCascadeStage = null;
-    const hostCapabilities = {
-      plugins: [],
-      mcps: [],
-      loaded: false,
-      loading: null,
-      lastLoadedAt: 0,
-    };
-
-    // 宿主只读上下文（严禁保存或调用任何全局设置 setter！）
-    const host = {
-      store: null,
-      psp: null,
-      services: null,
-      lsWrapper: null,
-      origWrapperSend: null,
-      origRawSend: null,
-      patchedWrapper: null,
-      patchedRawLs: null,
-      router: null,
-      windowConfig: null,
-      unsubStore: null,
-      unsubRouter: null,
-      navEl: null,
-      nativeListEl: null,
-      parkedNativeNodes: [],
-      modeDockEl: null,
+    const hostCapabilities = { plugins: [], mcps: [], loaded: false, loading: null, lastLoadedAt: 0 };
+    const host = { store: null, psp: null, services: null, lsWrapper: null, origWrapperSend: null, origRawSend: null, patchedWrapper: null, patchedRawLs: null, router: null, windowConfig: null, unsubStore: null, unsubRouter: null, navEl: null, nativeListEl: null, parkedNativeNodes: [], modeDockEl: null,
       modeDockRefs: null,
       chatPaneEl: null,
       chatPaneRefs: null,
@@ -817,8 +592,9 @@
         style.setAttribute(ROOT_ATTR, '1');
         parent.appendChild(style);
       }
-      if (style.textContent !== CLIENT_CSS) {
-        style.textContent = CLIENT_CSS;
+      const cssWithPh = CLIENT_CSS + `:root{--ag-sb-ph-pure:${JSON.stringify(T('phAskShort'))};--ag-sb-ph-spark:${JSON.stringify(T('phSpark'))}}`;
+      if (style.textContent !== cssWithPh) {
+        style.textContent = cssWithPh;
       }
     }
 
@@ -837,12 +613,10 @@
       });
     }
 
+    let activePopoverAnchor = null;
     function closePopover() {
-      if (activePopover) {
-        const prev = activePopover;
-        activePopover = null;
-        runGuarded(() => { prev.remove(); });
-      }
+      if (activePopoverAnchor) { try { activePopoverAnchor.style?.removeProperty?.('anchor-name'); } catch {} activePopoverAnchor = null; }
+      if (activePopover) { const prev = activePopover; activePopover = null; runGuarded(() => { try { prev.hidePopover?.(); } catch {} prev.remove(); }); }
     }
 
     function closeModal() {
@@ -870,16 +644,6 @@
       });
     }
 
-    function scheduleDeferredPrismSync(delayMs = 300) {
-      if (destroyed) return;
-      if (deferredPrismSyncTimer) clearTimeout(deferredPrismSyncTimer);
-      deferredPrismSyncTimer = setTimeout(() => {
-        deferredPrismSyncTimer = null;
-        if (destroyed) return;
-        try { W.__agPrism?.sync?.(); } catch {}
-      }, Math.max(0, delayMs));
-    }
-
     function triggerCanvasModeFade(direction) {
       const mainHost = resolveMainCanvasHost();
       if (!mainHost || currentCfg.motionLevel === 'off') return;
@@ -890,151 +654,107 @@
         canvasFadeTimer = setTimeout(() => {
           runGuarded(() => { mainHost.removeAttribute('data-ag-prism-canvas-fade'); });
           canvasFadeTimer = null;
-        }, 250);
+        }, 280);
       });
-    }
-
-    function triggerSegSwitchMotion(targetMode) {
-      if (currentCfg.motionLevel === 'off') return;
-      const seg = host.modeDockRefs && host.modeDockRefs.seg;
-      if (!seg) return;
-      const dir = targetMode === 'chat' ? 'to-chat' : 'to-code';
-      runGuarded(() => {
-        seg.removeAttribute('data-switching');
-        seg.setAttribute('data-switching', dir);
-        if (segSwitchTimer) clearTimeout(segSwitchTimer);
-        segSwitchTimer = setTimeout(() => {
-          segSwitchTimer = null;
-          runGuarded(() => {
-            if (host.modeDockRefs && host.modeDockRefs.seg) {
-              host.modeDockRefs.seg.removeAttribute('data-switching');
-            }
-          });
-        }, 300);
-      });
-    }
-
-    function getRealHostPathname() {
-      try {
-        if (typeof W.location === 'object' && W.location && typeof W.location.pathname === 'string') {
-          return W.location.pathname;
-        }
-      } catch {}
-      return '';
-    }
-
-    function applyOptimisticModeSwitch(targetMode, viewOverride) {
-      if (!snapshot || snapshot.activeMode === targetMode) return '';
-      if (deferredRouteTimer) {
-        clearTimeout(deferredRouteTimer);
-        deferredRouteTimer = null;
-      }
-      const prevWasChatHome = Boolean(snapshot.activeMode === 'chat' && snapshot.currentView === '/');
-      const explicitRemembered =
-        snapshot.modeLastView && typeof snapshot.modeLastView[targetMode] === 'string' && snapshot.modeLastView[targetMode]
-          ? snapshot.modeLastView[targetMode]
-          : '';
-      const nextView =
-        typeof viewOverride === 'string' && viewOverride
-          ? viewOverride
-          : explicitRemembered || (targetMode === 'code' ? snapshot.currentView || '/' : '/');
-      const nextWillBeChatHome = Boolean(targetMode === 'chat' && nextView === '/');
-      modeTransitionUntil = Date.now() + 320;
-
-      // 仅在两端皆非 Chat 首页（例如 Code 会话 <-> Chat 会话）时对父容器 mainHost 播轻量位移动画；
-      // 涉及 Chat 首页进退场时全权交由 .ag-prism-chat-home 独立合成层，彻底避免父子动画互撞！
-      if (!prevWasChatHome && !nextWillBeChatHome) {
-        triggerCanvasModeFade(targetMode === 'chat' ? 'to-chat' : 'to-code');
-      }
-
-      // 有明确目标路由且不是覆盖层 Chat 首页 '/' 时，若宿主当前真实路径不同才 0ms 预切路由；
-      // 若宿主原本就停在该路径（例如刚从 Code 会话去过 Chat 首页未卸载，现在切回原 Code 会话），直接零跳转原地秒现！
-      let preNavigatedView = '';
-      const canPreNavigate = Boolean((viewOverride || explicitRemembered) && !nextWillBeChatHome);
-      if (canPreNavigate) {
-        const realPath = getRealHostPathname();
-        const curPath = realPath || lastNavigatedRoute || '';
-        if (curPath !== nextView) {
-          navigateHostRoute(nextView, { deferPrismSync: true });
-          preNavigatedView = nextView;
-        } else if (realPath === nextView) {
-          preNavigatedView = nextView;
-        }
-      }
-
-      snapshot = {
-        ...snapshot,
-        activeMode: targetMode,
-        currentView: nextView,
-      };
-      renderAll();
-      return preNavigatedView;
     }
 
     function mountPopover(pop, anchorEl, preferAbove) {
       closePopover();
       runGuarded(() => {
         markOwnedRoot(pop);
+        const cssApi = W.CSS || (typeof CSS !== 'undefined' ? CSS : null);
+        if (anchorEl && anchorEl.style?.setProperty && cssApi?.supports?.('anchor-name', '--a')) {
+          anchorEl.style.setProperty('anchor-name', '--ag-sb-pop-anchor');
+          activePopoverAnchor = anchorEl;
+          pop.setAttribute('data-ag-anchor', '1');
+          if (preferAbove) pop.setAttribute('data-prefer-above', '1');
+          pop.setAttribute('popover', 'manual');
+          document.body.appendChild(pop);
+          activePopover = pop;
+          try { pop.showPopover?.(); } catch {}
+          return;
+        }
         document.body.appendChild(pop);
         activePopover = pop;
-        const vw = W.innerWidth || 1280;
-        const vh = W.innerHeight || 800;
-        const r = pop.getBoundingClientRect();
-        const pw = r.width || 240;
-        const ph = r.height || 180;
-        let left = 16;
-        let top = 60;
+        const vw = W.innerWidth || 1280, vh = W.innerHeight || 800, r = pop.getBoundingClientRect(), pw = r.width || 240, ph = r.height || 180;
+        let left = 16, top = 60;
         if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
           const a = anchorEl.getBoundingClientRect();
           left = Math.max(8, Math.min(vw - pw - 8, a.left));
-          if (preferAbove && a.top - ph - 8 >= 8) top = a.top - ph - 8;
-          else if (a.bottom + ph + 8 <= vh) top = a.bottom + 6;
-          else top = Math.max(8, a.top - ph - 8);
+          top = preferAbove && a.top - ph - 8 >= 8 ? a.top - ph - 8 : a.bottom + ph + 8 <= vh ? a.bottom + 6 : Math.max(8, a.top - ph - 8);
         }
         pop.style.left = `${Math.round(left)}px`;
         pop.style.top = `${Math.round(top)}px`;
       });
     }
 
-    let cachedUserDisplayName = '';
     function getUserDisplayName() {
       try {
-        const stName = String(host.store?.getState?.()?.userStatus?.name || '').trim();
-        if (stName && !/^\d+$/.test(stName)) {
-          cachedUserDisplayName = stName.split(/\s+/)[0] || stName;
-          return cachedUserDisplayName;
-        }
-        const greetEl = document.querySelector(
-          '[data-testid="home-greeting"] h1:not(.ag-prism-hero-h1), [data-testid="home-greeting"]:not(.ag-prism-hero-h1)'
-        );
+        const greetEl = document.querySelector('[data-testid="home-greeting"]:not(.ag-prism-hero-h1)');
         const txt = greetEl && typeof greetEl.textContent === 'string' ? greetEl.textContent.trim() : '';
-        if (txt) {
-          const m = txt.match(/^[A-Za-z\u4e00-\u9fa5\s]{1,20}?[，,]\s*([A-Za-z\u4e00-\u9fa5][A-Za-z0-9_\-\u4e00-\u9fa5]{0,23})/);
-          if (m && m[1] && !/^(?:我們|我们|今天|想從|想从|有什|隨時|随时)/.test(m[1])) {
-            cachedUserDisplayName = m[1].trim();
-            return cachedUserDisplayName;
-          }
-        }
+        const mZh = txt.match(/[，,]\s*([^\s？?!！。]{1,32})[？?!！。]?$/);
+        if (mZh && mZh[1]) return mZh[1];
       } catch {}
-      return cachedUserDisplayName;
+      return '';
     }
 
     function getCurrentLang() {
       const cfgLang = currentCfg && (currentCfg.language || currentCfg.lang);
-      if (cfgLang && cfgLang !== 'auto') {
-        activeUiLang = normalizeLang(cfgLang);
-        return activeUiLang;
-      }
+      if (cfgLang && cfgLang !== 'auto') return normalizeLang(cfgLang);
       const htmlLang = document.documentElement && document.documentElement.getAttribute('data-ag-cs-lang');
-      if (htmlLang) {
-        activeUiLang = normalizeLang(htmlLang);
-        return activeUiLang;
-      }
-      activeUiLang = normalizeLang((typeof navigator !== 'undefined' && navigator.language) || 'zh-CN');
-      return activeUiLang;
+      if (htmlLang) return normalizeLang(htmlLang);
+      return normalizeLang((typeof navigator !== 'undefined' && navigator.language) || 'zh-CN');
     }
 
-    // 动态读取宿主实时可见纯 Gemini 模型清单与真实模型枚举号（自动剔除 Orchestrator / Claude / GPT-OSS）
+    function getExtKeyIdx(ext) {
+      if (!ext || typeof ext.k !== 'string') return null;
+      if (!ext._m) {
+        const m = {};
+        const ks = ext.k.split(',');
+        for (let i = 0; i < ks.length; i++) m[ks[i]] = i;
+        ext._m = m;
+      }
+      return ext._m;
+    }
+
+    function T(key, ...args) {
+      const lang = getCurrentLang();
+      const ext = W.__agPrismSidebarI18n;
+      const idxMap = getExtKeyIdx(ext);
+      const idx = idxMap ? idxMap[key] : undefined;
+      let v;
+      if (ext && typeof ext === 'object') {
+        if (ext.l === lang && Array.isArray(ext.v) && idx !== undefined && ext.v[idx] !== undefined) {
+          v = ext.v[idx];
+        } else if (ext[lang] && typeof ext[lang] === 'object' && ext[lang][key] !== undefined) {
+          v = ext[lang][key];
+        }
+      }
+      if (v === undefined && lang === 'zh-CN' && SB_I18N_ZH_FB[key] !== undefined) {
+        v = SB_I18N_ZH_FB[key];
+      }
+      if (v === undefined && ext && typeof ext === 'object') {
+        if (Array.isArray(ext.e) && idx !== undefined && ext.e[idx] !== undefined) v = ext.e[idx];
+        else if (ext.en && typeof ext.en === 'object' && ext.en[key] !== undefined) v = ext.en[key];
+      }
+      if (v === undefined && SB_I18N_MIN_EN[key] !== undefined) {
+        v = SB_I18N_MIN_EN[key];
+      }
+      if (v === undefined) return '';
+      if (typeof v !== 'string') return v;
+      for (let i = 0; i < args.length; i++) v = v.split('{' + i + '}').join(String(args[i]));
+      return v;
+    }
+
+    function getStarterChips(kind) {
+      const raw = T(kind === 'spark' ? 'chipsSpark' : 'chipsPure');
+      if (Array.isArray(raw)) {
+        return raw.map((pair) => (Array.isArray(pair) ? { label: String(pair[0] || ''), prompt: String(pair[1] || '') } : pair));
+      }
+      return [];
+    }
+
+    // 读取可见 Gemini 模型清单
     function refreshLiveGeminiModels() {
       if (!host.store || typeof host.store.getState !== 'function') return;
       try {
@@ -1081,15 +801,21 @@
               const rawDesc = typeof m.tagDescription === 'string' && m.tagDescription.trim() ? m.tagDescription.trim() : '';
               grouped.set(key, {
                 id: preset ? preset.id : baseId,
-                desc: preset ? preset.desc : rawDesc || 'Google Gemini 对话与推理模型',
-                descEn: rawDesc || (preset ? preset.descEn : 'Google Gemini conversational model'),
+                descKey: preset ? preset.descKey : '',
+                rawDesc,
                 efforts: new Set(),
                 modelEnums: {},
                 defaultEffort: preset ? preset.defaultEffort : 'High',
+                available: false,
               });
               order.push(key);
             }
             const entry = grouped.get(key);
+            const rawD = typeof m.tagDescription === 'string' ? m.tagDescription : '';
+            const remFrac = m.quotaInfo && m.quotaInfo.remainingFraction;
+            if (!m.disabled && !/not included|paid .*plan/i.test(rawD) && !(remFrac != null && Number(remFrac) <= 0)) {
+              entry.available = true;
+            }
             if (effort) {
               entry.efforts.add(effort);
               if (modelEnum !== null) entry.modelEnums[effort] = modelEnum;
@@ -1114,12 +840,15 @@
               efforts: arr,
               modelEnums: g.modelEnums,
               defaultEffort: arr.includes(g.defaultEffort) ? g.defaultEffort : arr[arr.length - 1] || 'High',
+              available: g.available,
             };
           });
           liveGeminiModels = nextList;
-          if (!liveGeminiModels.some((x) => x.id === selectedModel)) {
-            selectedModel = liveGeminiModels[0].id;
-            selectedEffort = liveGeminiModels[0].defaultEffort;
+          const curM = liveGeminiModels.find((x) => x.id === selectedModel);
+          if (!curM || curM.available === false) {
+            const ok = liveGeminiModels.find((x) => x.available !== false) || liveGeminiModels[0];
+            selectedModel = ok.id;
+            selectedEffort = ok.defaultEffort;
           }
         }
       } catch {}
@@ -1148,7 +877,7 @@
       return num;
     }
 
-    // 仅探测只读上下文与项目级 projectSettingsProvider（严禁保存或调用全局设置写接口）
+    // 只读探测上下文与项目级 psp
     function discoverHostContexts() {
       if (destroyed || currentCfg.sidebarStudio !== 'on') return false;
       const rootEl = document.getElementById('root') || (document.body && document.body.firstElementChild) || null;
@@ -1470,7 +1199,6 @@
         }
       }
       const allowMcp = !zeroTools && allowedMcpSpecs.length > 0;
-
       const allowHooks = !zeroTools && Boolean(modePolicy.inheritUserHooks);
 
       const customizationDiscoveryConfig = {
@@ -1512,7 +1240,7 @@
           toolNames.push('generate_image');
         }
         if (allowFiles) {
-          toolNames.push('read_file', 'view_file', 'write_file', 'write_to_file', 'edit_file', 'list_dir');
+          toolNames.push('read_file', 'write_file', 'edit_file');
         }
         if (allowSchedule) {
           toolNames.push('schedule');
@@ -1521,40 +1249,39 @@
 
       const capSummary = [];
       if (zeroTools) {
-        capSummary.push('当前为纯文本零工具对话模式，不调用任何外部工具、插件或本地命令。');
+        capSummary.push(T('sysZeroTools'));
       } else {
-        if (allowWeb) capSummary.push('可按需进行联网搜索与网页内容读取');
-        if (allowImage) capSummary.push('支持图片生成以及理解用户主动提供的图片与附件');
-        if (allowFiles) capSummary.push('可在当前绑定的受控工作文件夹内读取、编辑与整理文档');
-        if (allowSchedule) capSummary.push('可协助创建日程提醒或定时任务（schedule）');
-        if (allowMcp) capSummary.push(`已按用户白名单挂载 ${allowedMcpSpecs.length} 个 MCP 服务`);
+        if (allowWeb) capSummary.push(T('sysAllowWeb'));
+        if (allowImage) capSummary.push(T('sysAllowImg'));
+        if (allowFiles) capSummary.push(T('sysAllowFiles'));
+        if (allowSchedule) capSummary.push(T('sysAllowSchedule'));
+        if (allowMcp) capSummary.push(T('sysAllowMcp', allowedMcpSpecs.length));
         if (allowedPluginPaths.length + allowedBuiltinPlugins.length > 0) {
-          capSummary.push(`已按用户白名单放行 ${allowedPluginPaths.length + allowedBuiltinPlugins.length} 个扩展插件`);
+          capSummary.push(T('sysAllowPlugins', allowedPluginPaths.length + allowedBuiltinPlugins.length));
         }
-        if (capSummary.length === 0) capSummary.push('当前未开启外部工具，仅通过纯对话直接作答');
+        if (capSummary.length === 0) capSummary.push(T('sysNoTools'));
       }
 
+      const capJoin = capSummary.join(T('sysJoinSep'));
       const systemPromptSections = isPure
         ? [
             {
               title: 'identity',
-              content:
-                '你是一个通用日常对话助手，专注于自然交流、知识解答、写作润色、信息梳理与创意讨论。你当前运行在独立纯净的对话模式中，并非本地代码编辑环境；除非当前会话显式启用了对应工具，否则请不要声称可以读写本地代码仓库或执行系统终端命令。',
+              content: T('sysPureId'),
             },
             {
               title: 'capabilities',
-              content: `当前会话可用能力：${capSummary.join('；')}。请直接、清晰、真诚地回答问题，不虚构未开启的工具。`,
+              content: T('sysCapTpl', capJoin) + T('sysPureCapEnd'),
             },
           ]
         : [
             {
               title: 'identity',
-              content:
-                '你是 Spark 文件与事务助手，在用户指定的单个工作文件夹内协助整理文档、归纳资料与规划日程提醒。请严格在工作文件夹范围内协助处理，不访问目录之外的敏感配置，也不自动执行系统命令。',
+              content: T('sysSparkId'),
             },
             {
               title: 'capabilities',
-              content: `当前会话可用能力：${capSummary.join('；')}。${allowSandbox ? '安全确认模式已开启，高风险操作前须先征得用户同意。' : ''}`,
+              content: T('sysCapTpl', capJoin) + (allowSandbox ? T('sysSparkSandbox') : ''),
             },
           ];
 
@@ -2036,6 +1763,7 @@
     // 注册受控宿主原语供 Daemon live-host-adapter 安全调用（严格仅操作项目级 projectSettingsProvider 或单会话 lsClient）
     function registerHostOps() {
       if (destroyed || currentCfg.sidebarStudio !== 'on') return;
+      const rpcErr = (err) => ({ ok: false, error: String(err && err.message ? err.message : err) });
       const invokePspSetter = async (methodName, args) => {
         if (!host.psp || typeof host.psp[methodName] !== 'function') {
           return { ok: false, error: `psp.${methodName} unavailable` };
@@ -2070,7 +1798,7 @@
           await host.psp[methodName](targetId, wireValue);
           return { ok: true };
         } catch (err) {
-          return { ok: false, error: String(err && err.message ? err.message : err) };
+          return rpcErr(err);
         }
       };
 
@@ -2105,7 +1833,7 @@
                   },
                 };
               } catch (err) {
-                return { ok: false, error: String(err && err.message ? err.message : err) };
+                return rpcErr(err);
               }
             }
             if (typeof host.psp.getProjectPermissionGrants !== 'function') {
@@ -2116,7 +1844,7 @@
               if (!raw || typeof raw !== 'object') return { ok: false, error: 'empty-grants' };
               return { ok: true, grants: { ...raw } };
             } catch (err) {
-              return { ok: false, error: String(err && err.message ? err.message : err) };
+              return rpcErr(err);
             }
           },
           setProjectAutoExecutionPolicy: (args) => invokePspSetter('setProjectAutoExecutionPolicy', args),
@@ -2180,7 +1908,7 @@
               setBoundedMapEntry(host.reservedMap, idempotencyKey, rec);
               return { ok: true, ...rec, replayed: Boolean(out.replayed) };
             } catch (err) {
-              return { ok: false, error: String(err && err.message ? err.message : err) };
+              return rpcErr(err);
             }
           }
           const ls = getHostLsClient();
@@ -2322,7 +2050,7 @@
                     payload: { case: 'inlineData', value: att.bytes },
                   });
                 } else if (att && typeof att.textContent === 'string') {
-                  textParts.push(`\n\n[附件：${att.name || 'file'}]\n\`\`\`\n${att.textContent.slice(0, 24000)}\n\`\`\``);
+                  textParts.push(`\n\n${T('attPrefix', att.name || 'file')}\n\`\`\`\n${att.textContent.slice(0, 24000)}\n\`\`\``);
                 }
               }
               const sendBase = {
@@ -2420,7 +2148,7 @@
             }
             return { ok: false, error: 'host-annotations-api-unavailable' };
           } catch (err) {
-            return { ok: false, error: String(err && err.message ? err.message : err) };
+            return rpcErr(err);
           }
         },
         deleteConversation: async ({ cascadeId }) => {
@@ -2437,7 +2165,7 @@
             }
             return { ok: false, error: 'host-delete-api-unavailable' };
           } catch (err) {
-            return { ok: false, error: String(err && err.message ? err.message : err) };
+            return rpcErr(err);
           }
         },
         cancelConversation: async ({ cascadeId }) => {
@@ -2454,7 +2182,7 @@
             }
             return { ok: false, error: 'host-cancel-api-unavailable' };
           } catch (err) {
-            return { ok: false, error: String(err && err.message ? err.message : err) };
+            return rpcErr(err);
           }
         },
       };
@@ -2539,9 +2267,7 @@
     function scheduleCatalogSync() {
       if (destroyed || (typeof document !== 'undefined' && document.hidden)) return;
       if (syncTimer) return;
-      const baseDelay = !lastSyncCatalogSig || host.circuitTripped ? 60 : 280;
-      const transitionRemain = modeTransitionUntil > Date.now() ? modeTransitionUntil - Date.now() + 60 : 0;
-      const delay = Math.max(baseDelay, transitionRemain);
+      const delay = !lastSyncCatalogSig || host.circuitTripped ? 60 : 280;
       syncTimer = setTimeout(() => {
         syncTimer = null;
         if (destroyed || (typeof document !== 'undefined' && document.hidden)) return;
@@ -2549,90 +2275,39 @@
       }, delay);
     }
 
-    // TanStack Router 对象参数路由（严格修复字符串 navigate 无效问题）+ 原生行激活兜底
-    function navigateHostRoute(viewPath, opts) {
-      if (!viewPath || typeof viewPath !== 'string') return;
-      lastNavigatedRoute = viewPath;
-      const cidMatch = viewPath.match(/^\/c\/([^/?#]+)/);
-      const cascadeId = cidMatch ? decodeURIComponent(cidMatch[1]) : '';
-
-      if (cascadeId) {
-        // 1) 若原生侧栏虚拟列表中恰好渲染了该会话行，优先触发原生链接以同步全部 Redux 选中态
-        try {
-          const rows = document.querySelectorAll('[data-testid="conversation-row-sidebar"]');
-          for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-            if (row.getAttribute('data-cascade-id') === cascadeId) {
-              const link = row.querySelector('a[href]');
-              if (link && typeof link.click === 'function') {
-                link.click();
-                return;
-              }
-            }
-          }
-        } catch {}
-        // 2) 使用 TanStack Router 官方对象签名跳转，并保底尝试同步 Redux 选中态
-        if (host.router && typeof host.router.navigate === 'function') {
-          try {
-            void host.router.navigate({ to: '/c/$cascadeId', params: { cascadeId } });
-          } catch {
-            try { void host.router.navigate({ to: `/c/${encodeURIComponent(cascadeId)}` }); } catch {}
-          }
-        }
-      } else if (viewPath === '/') {
-        if (host.router && typeof host.router.navigate === 'function') {
-          try {
-            void host.router.navigate({ to: '/' });
-          } catch {}
-        }
-      }
-      if (opts && opts.deferPrismSync) {
-        scheduleDeferredPrismSync(300);
-      } else {
-        try {
-          W.__agPrism?.sync?.();
-        } catch {}
-      }
-    }
-
-    let cachedSidebarSlots = null;
-    function invalidateSidebarSlotsCache() {
-      cachedSidebarSlots = null;
-    }
-
-    // 精准探测原生侧栏容器与内容区（100% 保留原生顶栏、底栏与 Code 列表！）
-    function resolveNativeSidebarSlots() {
-      const nativeList = document.querySelector('[data-testid="conversation-list-sidebar"]');
-      if (!nativeList || !nativeList.parentElement) {
-        cachedSidebarSlots = null;
-        return null;
-      }
-      const nav =
-        document.querySelector('div[role="navigation"][aria-label="Sidebar"]') ||
-        (typeof nativeList.closest === 'function' ? nativeList.closest('[role="navigation"]') : null) ||
-        nativeList.parentElement;
-      if (!nav) {
-        cachedSidebarSlots = null;
-        return null;
-      }
-
-      if (
-        cachedSidebarSlots &&
-        cachedSidebarSlots.nav === nav &&
-        cachedSidebarSlots.nativeList === nativeList &&
-        nav.isConnected !== false &&
-        nativeList.isConnected !== false &&
-        cachedSidebarSlots.childCount === (nav.childElementCount ?? nav.children.length) &&
-        cachedSidebarSlots.firstChild === nav.firstElementChild &&
-        cachedSidebarSlots.lastChild === nav.lastElementChild &&
-        cachedSidebarSlots.codeBodySlots.every((n) => n && n.isConnected !== false)
-      ) {
-        return {
-          nav: cachedSidebarSlots.nav,
-          nativeList: cachedSidebarSlots.nativeList,
-          headerSlot: cachedSidebarSlots.headerSlot,
-          codeBodySlots: cachedSidebarSlots.codeBodySlots,
-        };
+function navigateHostRoute(viewPath) {
+if (!viewPath || typeof viewPath !== 'string') return;
+lastNavigatedRoute = viewPath;
+const cidMatch = viewPath.match(/^\/c\/([^/?#]+)/);
+const cascadeId = cidMatch ? decodeURIComponent(cidMatch[1]) : '';
+if (cascadeId) {
+try {
+const rows = document.querySelectorAll('[data-testid="conversation-row-sidebar"]');
+for (let i = 0; i < rows.length; i++) {
+const row = rows[i];
+if (row.getAttribute('data-cascade-id') === cascadeId) {
+const link = row.querySelector('a[href]');
+if (link && typeof link.click === 'function') { link.click(); return; }
+}
+}
+} catch {}
+if (host.router && typeof host.router.navigate === 'function') {
+try { void host.router.navigate({ to: '/c/$cascadeId', params: { cascadeId } }); } catch { try { void host.router.navigate({ to: `/c/${encodeURIComponent(cascadeId)}` }); } catch {} }
+}
+} else if (viewPath === '/') {
+if (host.router && typeof host.router.navigate === 'function') { try { void host.router.navigate({ to: '/' }); } catch {} }
+}
+try { W.__agPrism?.sync?.(); } catch {}
+}
+let cachedSidebarSlots = null;
+function invalidateSidebarSlotsCache() { cachedSidebarSlots = null; }
+function resolveNativeSidebarSlots() {
+const nativeList = document.querySelector('[data-testid="conversation-list-sidebar"]');
+if (!nativeList || !nativeList.parentElement) { cachedSidebarSlots = null; return null; }
+const nav = document.querySelector('div[role="navigation"][aria-label="Sidebar"]') || (typeof nativeList.closest === 'function' ? nativeList.closest('[role="navigation"]') : null) || nativeList.parentElement;
+if (!nav) { cachedSidebarSlots = null; return null; }
+if (cachedSidebarSlots && cachedSidebarSlots.nav === nav && cachedSidebarSlots.nativeList === nativeList && nav.isConnected !== false && nativeList.isConnected !== false && cachedSidebarSlots.childCount === (nav.childElementCount ?? nav.children.length) && cachedSidebarSlots.firstChild === nav.firstElementChild && cachedSidebarSlots.lastChild === nav.lastElementChild && cachedSidebarSlots.codeBodySlots.every((n) => n && n.isConnected !== false)) {
+return { nav: cachedSidebarSlots.nav, nativeList: cachedSidebarSlots.nativeList, headerSlot: cachedSidebarSlots.headerSlot, codeBodySlots: cachedSidebarSlots.codeBodySlots };
       }
 
       const navRect = nav.getBoundingClientRect();
@@ -2766,46 +2441,36 @@
       return selectedModel;
     }
 
-    function resolveRunningSessionEffort(cid, modelObj) {
-      const ov = cid ? sessionModelOverrides.get(cid) : null;
-      if (ov && ov.effort) return ov.effort;
-      const trig = document.querySelector('#antigravity\\.agentSidePanelInputBox [data-testid="model-selector-trigger"]');
-      const txt = (trig && (trig.getAttribute('aria-label') || trig.textContent) || '').trim();
-      const m = txt.match(/\b(XHigh|Extra\s+High|High|Medium|Low)\b/i);
-      if (m) {
-        const parsed = normalizeEffortTier(m[1]);
-        if (parsed) return parsed;
-      }
-      return (modelObj && modelObj.defaultEffort) || selectedEffort || 'High';
-    }
-
     function openModelMenu(anchorEl, opts) {
-      getCurrentLang();
-      refreshLiveGeminiModels();
       const isRunning = Boolean(opts && opts.runningSession);
+      const tid = isRunning ? 'prism-chat-running-model-menu' : 'prism-chat-home-model-menu';
+      if (activePopover && activePopover.getAttribute('data-testid') === tid) {
+        closePopover();
+        return;
+      }
+      refreshLiveGeminiModels();
       const runningCid = isRunning && typeof opts.cascadeId === 'string' ? opts.cascadeId : '';
       const models = liveGeminiModels && liveGeminiModels.length ? liveGeminiModels : DEFAULT_GEMINI_MODELS;
       const currentModelId = isRunning ? resolveRunningSessionModelId(runningCid) : selectedModel;
-      const curObj = models.find((x) => x.id === currentModelId) || models[0];
-      const currentEffort = isRunning ? resolveRunningSessionEffort(runningCid, curObj) : selectedEffort;
-      const isEn = getCurrentLang() === 'en';
       const pop = el('div', 'ag-prism-sidebar-popover ag-prism-model-popover');
-      pop.setAttribute('data-testid', isRunning ? 'prism-chat-running-model-menu' : 'prism-chat-home-model-menu');
-      pop.appendChild(
-        el(
-          'div',
-          'ag-prism-menu-note',
-          isEn ? 'Gemini Models' : 'Gemini 模型'
-        )
-      );
+      pop.setAttribute('data-testid', tid);
+      pop.appendChild(el('div', 'ag-prism-menu-note', T('modelsTitle')));
 
       for (let i = 0; i < models.length; i++) {
         const m = models[i];
         const isSel = currentModelId === m.id;
+        const descTxt = String((m.descKey ? T(m.descKey) : '') || m.rawDesc || T('modelDescFallback'));
+        const isAvail = m.available !== false && !m.disabled && !/not included|paid .*plan/i.test(String(m.rawDesc || descTxt));
         const opt = el('button', 'ag-prism-model-opt');
         opt.type = 'button';
         opt.setAttribute('data-selected', isSel ? '1' : '0');
         opt.setAttribute('data-model-id', m.id);
+        if (!isAvail) {
+          opt.disabled = true;
+          opt.setAttribute('aria-disabled', 'true');
+          opt.style.opacity = '0.45';
+          opt.style.cursor = 'not-allowed';
+        }
 
         const lead = el('span', 'ag-prism-model-lead');
         const ic = el('span', 'ag-prism-model-icon');
@@ -2814,23 +2479,21 @@
 
         const txt = el('span', 'ag-prism-model-text');
         txt.appendChild(el('span', 'ag-prism-model-name', m.id));
-        txt.appendChild(el('span', 'ag-prism-model-desc', isEn ? m.descEn || m.desc : m.desc));
+        txt.appendChild(el('span', 'ag-prism-model-desc', descTxt));
         lead.appendChild(txt);
         opt.appendChild(lead);
 
-        if (isSel) {
+        if (isSel || !isAvail) {
           const ck = el('span', 'ag-prism-model-check');
-          ck.appendChild(makeMonoSvg('check', 13));
+          ck.appendChild(makeMonoSvg(!isAvail ? 'lock' : 'check', !isAvail ? 12 : 13));
           opt.appendChild(ck);
         }
 
         opt.addEventListener('click', (e) => {
           e.stopPropagation();
-          const allowed = Array.isArray(m.efforts) && m.efforts.length ? m.efforts : ['Low', 'Medium', 'High'];
+          if (!isAvail) return;
           if (isRunning) {
-            const eff = allowed.includes(currentEffort)
-              ? currentEffort
-              : m.defaultEffort || (m.id.includes('3.8') ? 'Medium' : 'High');
+            const eff = m.defaultEffort || (m.id.includes('3.8') ? 'Medium' : 'High');
             const modelEnum = resolveModelEnum(m.id, eff);
             selectedModel = m.id;
             selectedEffort = eff;
@@ -2846,9 +2509,10 @@
               }
             }
             closePopover();
-            showToast(`已切换为 ${m.id}`);
+            showToast(T('switchedTo', m.id));
           } else {
             selectedModel = m.id;
+            const allowed = Array.isArray(m.efforts) && m.efforts.length ? m.efforts : ['Low', 'Medium', 'High'];
             if (!allowed.includes(selectedEffort)) {
               selectedEffort = m.defaultEffort || allowed[allowed.length - 1] || 'High';
             }
@@ -2859,45 +2523,31 @@
         pop.appendChild(opt);
       }
 
-      pop.appendChild(el('div', 'ag-prism-menu-sep'));
-      pop.appendChild(el('div', 'ag-prism-menu-note', isEn ? 'Thinking Effort' : '思考强度'));
+      if (!isRunning) {
+        pop.appendChild(el('div', 'ag-prism-menu-sep'));
+        pop.appendChild(el('div', 'ag-prism-menu-note', T('effortTitle')));
 
-      const allowedEfforts = Array.isArray(curObj.efforts) && curObj.efforts.length ? curObj.efforts : ['Low', 'Medium', 'High'];
-      const row = el('div', 'ag-prism-effort-pills');
-      row.style.gridTemplateColumns = `repeat(${allowedEfforts.length}, minmax(0, 1fr))`;
+        const curObj = models.find((x) => x.id === selectedModel) || models[0];
+        const allowedEfforts = Array.isArray(curObj.efforts) && curObj.efforts.length ? curObj.efforts : ['Low', 'Medium', 'High'];
+        const row = el('div', 'ag-prism-effort-pills');
+        row.style.gridTemplateColumns = `repeat(${allowedEfforts.length}, minmax(0, 1fr))`;
 
-      for (let i = 0; i < CHAT_EFFORT_TIERS.length; i++) {
-        const tier = CHAT_EFFORT_TIERS[i];
-        if (!allowedEfforts.includes(tier.id)) continue;
-        const b = el('button', 'ag-prism-effort-pill', isEn ? tier.id : tier.fullLabel);
-        b.type = 'button';
-        b.setAttribute('data-active', currentEffort === tier.id ? '1' : '0');
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          selectedEffort = tier.id;
-          if (isRunning) {
-            const modelEnum = resolveModelEnum(curObj.id, tier.id);
-            if (runningCid && typeof modelEnum === 'number') {
-              setBoundedMapEntry(sessionModelOverrides, runningCid, { modelId: curObj.id, effort: tier.id, modelEnum });
-              if (host.store && typeof host.store.dispatch === 'function') {
-                try {
-                  host.store.dispatch({
-                    type: 'modelSelection/modelPicked',
-                    payload: { conversationId: runningCid, model: modelEnum },
-                  });
-                } catch {}
-              }
-            }
-            closePopover();
-            showToast(`已切换为 ${curObj.id} · ${toZhTwUi(tier.label)}`);
-          } else {
+        for (let i = 0; i < CHAT_EFFORT_TIERS.length; i++) {
+          const tier = CHAT_EFFORT_TIERS[i];
+          if (!allowedEfforts.includes(tier.id)) continue;
+          const b = el('button', 'ag-prism-effort-pill', T(tier.fullKey));
+          b.type = 'button';
+          b.setAttribute('data-active', selectedEffort === tier.id ? '1' : '0');
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedEffort = tier.id;
             closePopover();
             renderChatHome();
-          }
-        });
-        row.appendChild(b);
+          });
+          row.appendChild(b);
+        }
+        pop.appendChild(row);
       }
-      pop.appendChild(row);
       mountPopover(pop, anchorEl, true);
     }
 
@@ -2909,8 +2559,8 @@
         const btn = el('button', 'ag-prism-menu-btn');
         btn.type = 'button';
         btn.appendChild(el('span', '', p.name));
-        if (snapshot.chatDraft?.sparkProjectId === p.id) btn.appendChild(el('span', 'ag-prism-sb-row-tag', '当前'));
-        else if (p.sharedWithCode) btn.appendChild(el('span', 'ag-prism-sb-row-tag', '共享'));
+        if (snapshot.chatDraft?.sparkProjectId === p.id) btn.appendChild(el('span', 'ag-prism-sb-row-tag', T('tagCurrent')));
+        else if (p.sharedWithCode) btn.appendChild(el('span', 'ag-prism-sb-row-tag', T('tagShared')));
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           closePopover();
@@ -2923,7 +2573,7 @@
         pop.appendChild(btn);
       }
       if (projects.length) pop.appendChild(el('div', 'ag-prism-menu-sep'));
-      const pickBtn = el('button', 'ag-prism-menu-btn', '选择本地目录…');
+      const pickBtn = el('button', 'ag-prism-menu-btn', T('pickLocalDir'));
       pickBtn.type = 'button';
       pickBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -2938,7 +2588,7 @@
         }
       });
       pop.appendChild(pickBtn);
-      const boxBtn = el('button', 'ag-prism-menu-btn', '新建工作文件夹');
+      const boxBtn = el('button', 'ag-prism-menu-btn', T('newWorkFolder'));
       boxBtn.type = 'button';
       boxBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2969,20 +2619,20 @@
       const mp = isSpark ? policy.spark : policy.pure;
       const parts = [];
       if (!isSpark && mp.zeroTools) {
-        parts.push('纯文本零工具');
+        parts.push(T('sumZeroTools'));
       } else {
-        if (isSpark && mp.fileAccess) parts.push('受控文件');
-        if (isSpark && mp.schedule) parts.push('日程定时');
-        if (mp.webSearch) parts.push('联网搜索');
-        if (mp.imageAndFiles) parts.push('生图/附件');
+        if (isSpark && mp.fileAccess) parts.push(T('sumFiles'));
+        if (isSpark && mp.schedule) parts.push(T('sumSchedule'));
+        if (mp.webSearch) parts.push(T('sumWeb'));
+        if (mp.imageAndFiles) parts.push(T('sumImg'));
         const pCnt = (mp.allowedPlugins || []).length;
         const mCnt = (mp.allowedMcps || []).length;
-        if (pCnt > 0) parts.push(`${pCnt} 项插件`);
-        if (mCnt > 0) parts.push(`${mCnt} 项工具服务`);
-        if (parts.length === 0) parts.push('无外部工具');
+        if (pCnt > 0) parts.push(T('sumPlugins', pCnt));
+        if (mCnt > 0) parts.push(T('sumMcps', mCnt));
+        if (parts.length === 0) parts.push(T('sumNoExt'));
       }
-      if (mp.keepUserRules) parts.push('通用规则');
-      return `${isSpark ? 'Spark 文件整理' : 'Pure 日常对话'} · ${parts.join(' / ')}（点击管理能力与扩展）`;
+      if (mp.keepUserRules) parts.push(T('sumRules'));
+      return T('sumTpl', isSpark ? T('sumSparkLbl') : T('sumPureLbl'), parts.join(' / '));
     }
 
     function countPolicyWhitelistTotal() {
@@ -3089,15 +2739,15 @@
         pinBtn.appendChild(makeMonoSvg('pin', 14));
         const renameBtn = el('button', 'ag-prism-chat-topbar-btn');
         renameBtn.type = 'button';
-        renameBtn.title = toZhTwUi('重命名对话');
+        renameBtn.title = T('renameChat');
         renameBtn.appendChild(makeMonoSvg('edit', 13.5));
         const expBtn = el('button', 'ag-prism-chat-topbar-btn');
         expBtn.type = 'button';
-        expBtn.title = toZhTwUi('导出为 Markdown');
+        expBtn.title = T('exportMd');
         expBtn.appendChild(makeMonoSvg('download', 13.5));
         const newBtn = el('button', 'ag-prism-chat-topbar-btn');
         newBtn.type = 'button';
-        newBtn.title = toZhTwUi('新建对话');
+        newBtn.title = T('newChat');
         newBtn.appendChild(makeMonoSvg('plus', 14.5));
 
         bar._refs = { pinBtn, renameBtn, expBtn, newBtn };
@@ -3111,7 +2761,7 @@
           e.stopPropagation();
           const curItem = findSidebarChatItemById(bar._cid);
           if (!curItem) return;
-          openRenameModal('重命名对话', curItem.title || '', '输入新对话标题…', (newTitle) => {
+          openRenameModal(T('renameChat'), curItem.title || '', T('renameChatPh'), (newTitle) => {
             void callDaemonRpc('rename-chat-session', { cascadeId: curItem.cascadeId, title: newTitle });
           });
         });
@@ -3137,10 +2787,10 @@
       bar._cid = activeCid;
       const item = findSidebarChatItemById(activeCid);
       bar._refs.pinBtn.setAttribute('data-active', item && item.pinned ? '1' : '0');
-      bar._refs.pinBtn.title = toZhTwUi(item && item.pinned ? '取消置顶' : '置顶对话');
-      bar._refs.renameBtn.title = toZhTwUi('重命名对话');
-      bar._refs.expBtn.title = toZhTwUi('导出为 Markdown');
-      bar._refs.newBtn.title = toZhTwUi('新建对话');
+      bar._refs.pinBtn.title = item && item.pinned ? T('unpinChat') : T('pinChat');
+      bar._refs.renameBtn.title = T('renameChat');
+      bar._refs.expBtn.title = T('exportMd');
+      bar._refs.newBtn.title = T('newChat');
     }
 
     function syncChatComposerChrome(scheduleRetry) {
@@ -3171,12 +2821,6 @@
         const mCid = curView.match(/^\/c\/([^/?#]+)/);
         const activeCid = mCid ? decodeURIComponent(mCid[1]) : '';
         const onRunningChat = isChat && Boolean(activeCid);
-        if (document.documentElement && host.engaged && snapshot) {
-          const domMode = isChat ? (onRunningChat ? 'chat' : 'chat-home') : 'code';
-          if (document.documentElement.getAttribute('data-ag-prism-mode') !== domMode) {
-            document.documentElement.setAttribute('data-ag-prism-mode', domMode);
-          }
-        }
         syncChatPulseMinimalStyle(onRunningChat);
         syncChatTopbarActs(onRunningChat, activeCid);
 
@@ -3223,15 +2867,14 @@
         chip.setAttribute('data-kind', chatKind);
         const mp = chatKind === 'spark' ? policy.spark : policy.pure;
         const wlCount = (mp.allowedPlugins || []).length + (mp.allowedMcps || []).length;
-        const labelText = toZhTwUi(
+        const labelText =
           chatKind === 'spark'
             ? wlCount > 0 ? `Spark · +${wlCount}` : 'Spark'
             : mp.zeroTools
-              ? 'Pure · 纯文本'
-              : wlCount > 0 ? `Pure · +${wlCount}` : 'Pure'
-        );
+              ? T('pureTextBadge')
+              : wlCount > 0 ? `Pure · +${wlCount}` : 'Pure';
         if (chip._lbl.textContent !== labelText) chip._lbl.textContent = labelText;
-        chip.title = toZhTwUi(formatPolicySummary(chatKind));
+        chip.title = formatPolicySummary(chatKind);
       });
     }
 
@@ -3293,15 +2936,13 @@
         const head = el('div', 'ag-prism-modal-head');
         const headText = el('div', '');
         const titleWrap = el('div', 'ag-prism-switch-label');
-        titleWrap.appendChild(el('h3', 'ag-prism-modal-title', 'Chat 能力与扩展'));
+        titleWrap.appendChild(el('h3', 'ag-prism-modal-title', T('polTitle')));
         titleWrap.appendChild(el('span', 'ag-prism-sb-beta-pill', 'Beta'));
         headText.appendChild(titleWrap);
-        headText.appendChild(
-          el('p', 'ag-prism-modal-sub', 'Pure 与 Spark 独立配置；仅影响 Chat 对话，不会修改你的 Code 编程环境。')
-        );
+        headText.appendChild(el('p', 'ag-prism-modal-sub', T('polSub')));
         const closeBtn = el('button', 'ag-prism-sb-icon-btn');
         closeBtn.type = 'button';
-        closeBtn.title = toZhTwUi('关闭');
+        closeBtn.title = T('close');
         closeBtn.appendChild(makeMonoSvg('x', 14));
         closeBtn.addEventListener('click', () => close());
         head.appendChild(headText);
@@ -3309,9 +2950,9 @@
         box.appendChild(head);
 
         const tabs = el('div', 'ag-prism-policy-tabs');
-        const pureTabBtn = el('button', 'ag-prism-policy-tab', 'Pure（日常对话）');
+        const pureTabBtn = el('button', 'ag-prism-policy-tab', T('polTabPure'));
         pureTabBtn.type = 'button';
-        const sparkTabBtn = el('button', 'ag-prism-policy-tab', 'Spark（文件整理）');
+        const sparkTabBtn = el('button', 'ag-prism-policy-tab', T('polTabSpark'));
         sparkTabBtn.type = 'button';
         tabs.appendChild(pureTabBtn);
         tabs.appendChild(sparkTabBtn);
@@ -3331,14 +2972,14 @@
 
           const secCore = el('div', 'ag-prism-policy-sec');
           secCore.appendChild(
-            el('div', 'ag-prism-policy-sec-title', isSpark ? 'Spark 文件与事务能力' : 'Pure 日常对话能力')
+            el('div', 'ag-prism-policy-sec-title', isSpark ? T('polSecSpark') : T('polSecPure'))
           );
 
           if (!isSpark) {
             secCore.appendChild(
               makeSwitchRow(
-                '联网搜索与读取网页',
-                '允许按需联网检索最新资料并读取网页内容',
+                T('polWebLbl'),
+                T('polWebDescPure'),
                 cur.webSearch,
                 (v) => { cur.webSearch = v; renderBody(); },
                 null,
@@ -3347,8 +2988,8 @@
             );
             secCore.appendChild(
               makeSwitchRow(
-                '图片生成与附件分析',
-                '支持生成配图及理解你上传的图片和文件',
+                T('polImgLbl'),
+                T('polImgDescPure'),
                 cur.imageAndFiles,
                 (v) => { cur.imageAndFiles = v; renderBody(); },
                 null,
@@ -3357,16 +2998,16 @@
             );
             secCore.appendChild(
               makeSwitchRow(
-                '保留我的语言与沟通偏好',
-                '沿用你的通用中文表达与交流习惯，同时保持纯净对话环境',
+                T('polRulesLbl'),
+                T('polRulesDescPure'),
                 cur.keepUserRules,
                 (v) => { cur.keepUserRules = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '同步跨端记忆与对话接力 Hooks',
-                '允许运行用户级 SessionStart / Stop 钩子以自动加载记忆并同步会话',
+                '同步跨端記憶與對話接力 Hooks',
+                '允許執行使用者級 SessionStart / Stop 鉤子以自動載入記憶並同步會話',
                 Boolean(cur.inheritUserHooks),
                 (v) => { cur.inheritUserHooks = v; renderBody(); },
                 null,
@@ -3375,8 +3016,8 @@
             );
             secCore.appendChild(
               makeSwitchRow(
-                '纯文字对话模式',
-                '关闭所有外部工具与扩展，仅进行纯粹的文字聊天问答',
+                T('polZeroLbl'),
+                T('polZeroDesc'),
                 cur.zeroTools,
                 (v) => { cur.zeroTools = v; renderBody(); }
               )
@@ -3384,56 +3025,56 @@
           } else {
             secCore.appendChild(
               makeSwitchRow(
-                '读写当前工作文件夹',
-                '允许在当前选定的 Spark 文件夹内整理、编辑与归档文档',
+                T('polFileLbl'),
+                T('polFileDesc'),
                 cur.fileAccess,
                 (v) => { cur.fileAccess = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '日程与定时提醒',
-                '支持协助安排提醒、周期日程与待办定时任务',
+                T('polSchedLbl'),
+                T('polSchedDesc'),
                 cur.schedule,
                 (v) => { cur.schedule = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '联网搜索与读取网页',
-                '协助查资料、核对最新网页信息与整理摘要',
+                T('polWebLbl'),
+                T('polWebDescSpark'),
                 cur.webSearch,
                 (v) => { cur.webSearch = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '图片生成与附件分析',
-                '支持生成配图及解析上传的文档、表格与截图',
+                T('polImgLbl'),
+                T('polImgDescSpark'),
                 cur.imageAndFiles,
                 (v) => { cur.imageAndFiles = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '保留我的语言与沟通偏好',
-                '沿用你的交流风格偏好，同时屏蔽无关开发扩展',
+                T('polRulesLbl'),
+                T('polRulesDescSpark'),
                 cur.keepUserRules,
                 (v) => { cur.keepUserRules = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '同步跨端记忆与对话接力 Hooks',
-                '允许运行用户级 SessionStart / Stop 钩子以自动加载记忆并同步会话',
+                '同步跨端記憶與對話接力 Hooks',
+                '允許執行使用者級 SessionStart / Stop 鉤子以自動載入記憶並同步會話',
                 Boolean(cur.inheritUserHooks),
                 (v) => { cur.inheritUserHooks = v; renderBody(); }
               )
             );
             secCore.appendChild(
               makeSwitchRow(
-                '安全确认保护',
-                '限制在选定文件夹内工作，高风险操作前须由你确认（推荐开启）',
+                T('polSandLbl'),
+                T('polSandDesc'),
                 cur.sandbox,
                 (v) => { cur.sandbox = v; renderBody(); }
               )
@@ -3443,26 +3084,26 @@
 
           const secPlugins = el('div', 'ag-prism-policy-sec');
           const pHead = el('div', 'ag-prism-policy-sec-title');
-          pHead.appendChild(el('span', '', '允许的扩展插件（默认全部关闭）'));
+          pHead.appendChild(el('span', '', T('polPluginsHdr')));
           pHead.appendChild(
-            el('span', 'ag-prism-policy-sec-cnt', `已开启 ${cur.allowedPlugins.length} / ${hostCapabilities.plugins.length}`)
+            el('span', 'ag-prism-policy-sec-cnt', T('polEnabledCnt', cur.allowedPlugins.length, hostCapabilities.plugins.length))
           );
           secPlugins.appendChild(pHead);
           if (catalogLoading) {
-            secPlugins.appendChild(el('div', 'ag-prism-policy-empty', '正在读取已安装插件…'));
+            secPlugins.appendChild(el('div', 'ag-prism-policy-empty', T('polPluginsLoading')));
           } else if (hostCapabilities.plugins.length === 0) {
-            secPlugins.appendChild(el('div', 'ag-prism-policy-empty', '未检测到可用插件'));
+            secPlugins.appendChild(el('div', 'ag-prism-policy-empty', T('polPluginsEmpty')));
           } else {
             const pSet = new Set(cur.allowedPlugins.map((x) => x.toLowerCase()));
             for (let i = 0; i < hostCapabilities.plugins.length; i++) {
               const p = hostCapabilities.plugins[i];
               const tags = [];
-              if (p.isBuiltin) tags.push({ text: '内置' });
-              if (p.disabled) tags.push({ text: '已停用' });
-              if (p.hasRules) tags.push({ text: '规则' });
-              if (p.hasSkills) tags.push({ text: '技能' });
-              if (p.hasMcp) tags.push({ text: '含工具' });
-              if (p.hasHooks) tags.push({ text: '自动触发已拦截', tone: 'warn' });
+              if (p.isBuiltin) tags.push({ text: T('tagBuiltin') });
+              if (p.disabled) tags.push({ text: T('tagDisabled') });
+              if (p.hasRules) tags.push({ text: T('tagRules') });
+              if (p.hasSkills) tags.push({ text: T('tagSkills') });
+              if (p.hasMcp) tags.push({ text: T('tagHasTools') });
+              if (p.hasHooks) tags.push({ text: T('tagHooksBlocked'), tone: 'warn' });
               secPlugins.appendChild(
                 makeSwitchRow(
                   p.displayName,
@@ -3482,25 +3123,25 @@
 
           const secMcp = el('div', 'ag-prism-policy-sec');
           const mHead = el('div', 'ag-prism-policy-sec-title');
-          mHead.appendChild(el('span', '', '允许的外部工具服务（MCP，默认关闭）'));
+          mHead.appendChild(el('span', '', T('polMcpHdr')));
           mHead.appendChild(
-            el('span', 'ag-prism-policy-sec-cnt', `已开启 ${cur.allowedMcps.length} / ${hostCapabilities.mcps.length}`)
+            el('span', 'ag-prism-policy-sec-cnt', T('polEnabledCnt', cur.allowedMcps.length, hostCapabilities.mcps.length))
           );
           secMcp.appendChild(mHead);
           if (catalogLoading) {
-            secMcp.appendChild(el('div', 'ag-prism-policy-empty', '正在读取外部工具服务…'));
+            secMcp.appendChild(el('div', 'ag-prism-policy-empty', T('polMcpLoading')));
           } else if (hostCapabilities.mcps.length === 0) {
-            secMcp.appendChild(el('div', 'ag-prism-policy-empty', '未检测到外部工具服务'));
+            secMcp.appendChild(el('div', 'ag-prism-policy-empty', T('polMcpEmpty')));
           } else {
             const mSet = new Set(cur.allowedMcps.map((x) => x.toLowerCase()));
             for (let i = 0; i < hostCapabilities.mcps.length; i++) {
               const m = hostCapabilities.mcps[i];
-              const tags = [{ text: `${m.toolCount} 个工具` }];
+              const tags = [{ text: T('mcpToolCnt', m.toolCount) }];
               if (m.pluginName) tags.push({ text: m.pluginName });
               secMcp.appendChild(
                 makeSwitchRow(
                   m.serverName,
-                  m.status === 2 ? '已就绪 · 勾选后仅在本模式对话中可用' : '按需启用',
+                  m.status === 2 ? T('mcpReadyDesc') : T('mcpOnDemandDesc'),
                   mSet.has(m.serverName.toLowerCase()),
                   (v) => {
                     cur.allowedMcps = toggleInList(cur.allowedMcps, m.serverName, v);
@@ -3515,19 +3156,19 @@
           scrollBody.appendChild(secMcp);
 
           const secUi = el('div', 'ag-prism-policy-sec');
-          secUi.appendChild(el('div', 'ag-prism-policy-sec-title', '界面显示'));
+          secUi.appendChild(el('div', 'ag-prism-policy-sec-title', T('polUiSec')));
           secUi.appendChild(
             makeSwitchRow(
-              '输入框上方显示状态小条',
-              '简洁显示生成速度与上下文占用，关闭后界面更干净',
+              T('polTelLbl'),
+              T('polTelDesc'),
               draft.showTelemetryAboveComposer,
               (v) => { draft.showTelemetryAboveComposer = v; renderBody(); }
             )
           );
           secUi.appendChild(
             makeSwitchRow(
-              '首页显示快捷建议',
-              '在新建对话输入框下方提供常用起手建议，关闭后保持纯留白',
+              T('polChipsLbl'),
+              T('polChipsDesc'),
               draft.showStarterChips,
               (v) => { draft.showStarterChips = v; renderBody(); }
             )
@@ -3539,7 +3180,7 @@
         sparkTabBtn.addEventListener('click', () => { activeTab = 'spark'; renderBody(); });
 
         const foot = el('div', 'ag-prism-modal-actions-row');
-        const resetBtn = el('button', 'ag-prism-modal-btn', '恢复默认');
+        const resetBtn = el('button', 'ag-prism-modal-btn', T('resetDefault'));
         resetBtn.type = 'button';
         resetBtn.setAttribute('data-variant', 'ghost');
         resetBtn.addEventListener('click', () => {
@@ -3549,11 +3190,11 @@
           draft.showStarterChips = true;
           renderBody();
         });
-        const cancelBtn = el('button', 'ag-prism-modal-btn', '取消');
+        const cancelBtn = el('button', 'ag-prism-modal-btn', T('cancel'));
         cancelBtn.type = 'button';
         cancelBtn.setAttribute('data-variant', 'ghost');
         cancelBtn.addEventListener('click', () => close());
-        const saveBtn = el('button', 'ag-prism-modal-btn', '保存并生效');
+        const saveBtn = el('button', 'ag-prism-modal-btn', T('saveAndApply'));
         saveBtn.type = 'button';
         saveBtn.setAttribute('data-variant', 'primary');
         saveBtn.addEventListener('click', async () => {
@@ -3562,7 +3203,7 @@
           close();
           if (r && r.ok) {
             syncChatComposerChrome(false);
-            showToast('已保存设置，将在新建与后续对话中生效');
+            showToast(T('savedToast'));
           }
         });
         foot.appendChild(resetBtn);
@@ -3585,14 +3226,12 @@
         el(
           'div',
           'ag-prism-menu-note',
-          proj && proj.sharedWithCode
-            ? '共享目录 · 已保护：该文件夹与当前编程项目共用，已自动采用兼容保护，不会影响正在进行的编程任务。'
-            : 'Spark 安全保护：仅在选定的工作文件夹内协助整理文档与日程，高风险操作前需经你确认。'
+          proj && proj.sharedWithCode ? T('fenceSharedNote') : T('fenceSparkNote')
         )
       );
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('sliders', '管理 Spark 能力与扩展…', () => {
+        makeMenuItem('sliders', T('manageSparkCap'), () => {
           openChatPolicyModal('spark');
         })
       );
@@ -3645,7 +3284,7 @@
         chip.appendChild(el('span', 'ag-prism-att-name', att.name));
         const rm = el('button', 'ag-prism-att-rm');
         rm.type = 'button';
-        rm.title = toZhTwUi('移除附件');
+        rm.title = T('removeAtt');
         rm.appendChild(makeMonoSvg('x', 11));
         rm.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3671,12 +3310,12 @@
       let added = 0;
       for (let i = 0; i < files.length; i++) {
         if (pendingAttachments.length >= 6) {
-          showToast('单条消息最多附加 6 个文件或截图');
+          showToast(T('attMaxToast'));
           break;
         }
         const f = files[i];
         if (f.size > 10 * 1024 * 1024) {
-          showToast(`「${f.name}」超过 10 MB，已跳过`);
+          showToast(T('attTooLarge10', f.name));
           continue;
         }
         const mime = f.type || '';
@@ -3737,7 +3376,7 @@
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         if (f.size > 8 * 1024 * 1024) {
-          showToast(`「${f.name}」超过 8 MB 大小限制，已跳过`);
+          showToast(T('attTooLarge8', f.name));
           continue;
         }
         try {
@@ -3757,7 +3396,7 @@
       }
       if (imported.length > 0) {
         const proj = (snapshot?.sparkProjects || []).find((p) => p.id === sparkProjectId);
-        showToast(`已导入 ${imported.length} 个文件到「${proj ? proj.name : 'Spark'}」：${imported[0]}`);
+        showToast(T('importedToast', imported.length, proj ? proj.name : 'Spark', imported[0]));
       }
       return imported;
     }
@@ -3778,7 +3417,7 @@
           const names = await importFilesToSpark(fl, importToSparkId);
           if (names.length && host.chatHomeEl && host.chatHomeEl._refs) {
             const refStr = names.map((n) => `@${n}`).join(' ');
-            composerText = composerText ? `${composerText} ${refStr}` : `请帮我处理文件夹中的 ${refStr}：`;
+            composerText = composerText ? `${composerText} ${refStr}` : T('importPromptTpl', refStr);
             host.chatHomeEl._refs.input.textContent = composerText;
             renderChatHome();
           }
@@ -3792,23 +3431,23 @@
 
     function openSparkFilesPopover(anchorEl, sparkProjectId) {
       if (!sparkProjectId) {
-        showToast('请先选择一个 Spark 工作文件夹');
+        showToast(T('pickSparkFirst'));
         return;
       }
       const pop = el('div', 'ag-prism-sidebar-popover ag-prism-spark-files-pop');
       const proj = (snapshot?.sparkProjects || []).find((p) => p.id === sparkProjectId);
-      pop.appendChild(el('div', 'ag-prism-menu-note', `工作文件夹 · ${proj ? proj.name : 'Spark'}`));
+      pop.appendChild(el('div', 'ag-prism-menu-note', T('workFolderHdr', proj ? proj.name : 'Spark')));
       const listWrap = el('div', 'ag-prism-spark-files-list');
-      listWrap.appendChild(el('div', 'ag-prism-policy-empty', '正在读取目录文件…'));
+      listWrap.appendChild(el('div', 'ag-prism-policy-empty', T('loadingFiles')));
       pop.appendChild(listWrap);
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('upload', '导入本地文件到此文件夹…', () => {
+        makeMenuItem('upload', T('importLocalToDir'), () => {
           openChatFilePicker(sparkProjectId);
         })
       );
       pop.appendChild(
-        makeMenuItem('external', '在系统文件夹中打开', () => {
+        makeMenuItem('external', T('openInSysFolder'), () => {
           void callDaemonRpc('reveal-spark-project', { sparkProjectId });
         })
       );
@@ -3818,12 +3457,12 @@
         if (!pop.isConnected) return;
         clearNode(listWrap);
         if (!res || !res.ok || !res.result) {
-          listWrap.appendChild(el('div', 'ag-prism-policy-empty', '暂无法读取目录内容'));
+          listWrap.appendChild(el('div', 'ag-prism-policy-empty', T('cannotReadDir')));
           return;
         }
         const files = Array.isArray(res.result.files) ? res.result.files : [];
         if (files.length === 0) {
-          listWrap.appendChild(el('div', 'ag-prism-policy-empty', '文件夹目前为空，可直接拖文件进输入框导入'));
+          listWrap.appendChild(el('div', 'ag-prism-policy-empty', T('emptyDirHint')));
           return;
         }
         for (let i = 0; i < files.length; i++) {
@@ -3839,7 +3478,7 @@
             e.stopPropagation();
             closePopover();
             if (host.chatHomeEl && host.chatHomeEl._refs && host.chatHomeEl.getAttribute('data-visible') === '1') {
-              composerText = composerText ? `${composerText} @${f.name} ` : `请查看并处理 @${f.name}：`;
+              composerText = composerText ? `${composerText} @${f.name} ` : T('fileRefPromptTpl', f.name);
               host.chatHomeEl._refs.input.textContent = composerText;
               renderChatHome();
               try { host.chatHomeEl._refs.input.focus(); } catch {}
@@ -3847,7 +3486,7 @@
               if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 void navigator.clipboard.writeText(`@${f.name}`).catch(() => {});
               }
-              showToast(`已复制文件名引用 @${f.name}`);
+              showToast(T('copiedFileRef', f.name));
             }
           });
           listWrap.appendChild(row);
@@ -3858,20 +3497,20 @@
     function openChatPlusPopover(anchorEl) {
       const pop = el('div', 'ag-prism-sidebar-popover');
       pop.appendChild(
-        makeMenuItem('paperclip', '上传图片 / 文件（随首条消息发送）', () => {
+        makeMenuItem('paperclip', T('attachMediaMenu'), () => {
           openChatFilePicker(null);
         })
       );
       if (snapshot?.chatDraft?.kind === 'spark' && snapshot?.chatDraft?.sparkProjectId) {
         pop.appendChild(
-          makeMenuItem('upload', '导入本地文件到当前 Spark 文件夹…', () => {
+          makeMenuItem('upload', T('importSparkMenu'), () => {
             openChatFilePicker(snapshot.chatDraft.sparkProjectId);
           })
         );
       }
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('sliders', 'Chat 能力与扩展…', () => {
+        makeMenuItem('sliders', T('chatCapExtMenu'), () => {
           openChatPolicyModal(resolveActiveChatKind());
         })
       );
@@ -3882,7 +3521,7 @@
       if (!snapshot || sendingFirst) return;
       const text = composerText.trim();
       if (!text && pendingAttachments.length === 0) return;
-      const sendText = text || '请结合我附上的图片或文件内容帮我分析。';
+      const sendText = text || T('attDefaultPrompt');
       sendingFirst = true;
       host.pendingFirstAttachments = pendingAttachments.slice();
       if (host.chatHomeEl && host.chatHomeEl._refs) {
@@ -3948,43 +3587,24 @@
             const badge = snapshot && snapshot.backgroundBadge;
             const first = badge && badge.targetMode === mode && badge.items && badge.items[0];
             if (first && first.cascadeId) {
-              const baseNavRev = snapshot.navRev;
-              const targetView = `/c/${encodeURIComponent(first.cascadeId)}`;
               try { W.__agPrism?.suppressEntryMotion?.(1100); } catch {}
-              const preNav = applyOptimisticModeSwitch(mode, targetView);
+              triggerCanvasModeFade(mode === 'chat' ? 'to-chat' : 'to-code');
               void callDaemonRpc('open-background-task', {
                 targetMode: mode,
                 cascadeId: first.cascadeId,
-                navRev: baseNavRev,
+                navRev: snapshot.navRev,
               }).then((r) => {
-                if (r && r.ok && r.result && r.result.view) {
-                  const realPath = getRealHostPathname();
-                  if ((preNav && preNav === r.result.view) || (realPath && realPath === r.result.view)) return;
-                  navigateHostRoute(r.result.view, { deferPrismSync: true });
-                }
+                if (r && r.ok && r.result && r.result.view) navigateHostRoute(r.result.view);
               });
             }
           });
           b.appendChild(dot);
           b.addEventListener('click', () => {
             if (snapshot && snapshot.activeMode !== mode) {
-              const baseNavRev = snapshot.navRev;
               try { W.__agPrism?.suppressEntryMotion?.(1100); } catch {}
-              const preNav = applyOptimisticModeSwitch(mode);
-              void callDaemonRpc('switch-mode', { to: mode, navRev: baseNavRev }).then((r) => {
-                if (r && r.ok && r.result && r.result.view) {
-                  const targetView = r.result.view;
-                  const realPath = getRealHostPathname();
-                  // 1) 切往 Chat 首页 '/' 时，真实浏览器保持底层宿主页面原地不动（由全屏 .ag-prism-chat-home 遮罩覆盖），彻底零 React 卸载卡顿！
-                  if (mode === 'chat' && targetView === '/' && realPath) {
-                    return;
-                  }
-                  // 2) 若已经预切到位，或底层真实路由本来就停在目标页面（例如刚从 Chat 首页切回原 Code 长对话），零跳转原地秒现！
-                  if ((preNav && preNav === targetView) || (realPath && realPath === targetView)) {
-                    return;
-                  }
-                  navigateHostRoute(targetView, { deferPrismSync: true });
-                }
+              triggerCanvasModeFade(mode === 'chat' ? 'to-chat' : 'to-code');
+              void callDaemonRpc('switch-mode', { to: mode, navRev: snapshot.navRev }).then((r) => {
+                if (r && r.ok && r.result && r.result.view) navigateHostRoute(r.result.view);
               });
             }
           });
@@ -4014,7 +3634,7 @@
         if (badge && badge.targetMode === targetMode) {
           dotEl.style.display = '';
           dotEl.setAttribute('data-status', badge.status);
-          dotEl.title = toZhTwUi(`${label} 后台任务 (${badge.count})`);
+          dotEl.title = T('bgTaskTitle', label, badge.count);
         } else {
           dotEl.style.display = 'none';
         }
@@ -4037,7 +3657,7 @@
         const newBtn = el('button', 'ag-prism-sb-new-btn');
         newBtn.type = 'button';
         newBtn.appendChild(makeMonoSvg('plus', 14));
-        const newBtnLbl = el('span', '', '新建对话');
+        const newBtnLbl = el('span', '', T('newChat'));
         newBtn.appendChild(newBtnLbl);
         newBtn.addEventListener('click', () => {
           greetingSeed = Math.floor(Math.random() * 100);
@@ -4048,7 +3668,7 @@
 
         const searchBtn = el('button', 'ag-prism-sb-icon-btn');
         searchBtn.type = 'button';
-        searchBtn.title = toZhTwUi('搜索对话');
+        searchBtn.title = T('searchChats');
         searchBtn.appendChild(makeMonoSvg('search', 14));
         searchBtn.addEventListener('click', () => {
           searchOpen = !searchOpen;
@@ -4067,7 +3687,7 @@
 
         const batchBtn = el('button', 'ag-prism-sb-icon-btn');
         batchBtn.type = 'button';
-        batchBtn.title = toZhTwUi('多选批量管理');
+        batchBtn.title = T('batchManage');
         batchBtn.setAttribute('data-testid', 'prism-sb-batch-toggle');
         batchBtn.appendChild(makeMonoSvg('checklist', 14));
         batchBtn.addEventListener('click', () => {
@@ -4086,7 +3706,7 @@
         searchBox.appendChild(makeMonoSvg('search', 12.5));
         const searchInput = el('input', 'ag-prism-sb-search-input');
         searchInput.type = 'text';
-        searchInput.placeholder = toZhTwUi('搜索 Chat 对话…');
+        searchInput.placeholder = T('searchPh');
         searchInput.addEventListener('compositionstart', () => { searchComposing = true; });
         searchInput.addEventListener('compositionend', () => {
           searchComposing = false;
@@ -4109,10 +3729,10 @@
         batchBar.setAttribute('data-testid', 'prism-sb-batch-bar');
         batchBar.style.display = 'none';
         const batchTop = el('div', 'ag-prism-sb-batch-top');
-        const batchCountLbl = el('span', '', '已选 0 项');
+        const batchCountLbl = el('span', '', T('batchSelected', 0));
         const batchExitBtn = el('button', 'ag-prism-sb-act-btn');
         batchExitBtn.type = 'button';
-        batchExitBtn.title = toZhTwUi('退出多选');
+        batchExitBtn.title = T('exitBatch');
         batchExitBtn.appendChild(makeMonoSvg('x', 13));
         batchExitBtn.addEventListener('click', () => {
           multiSelectMode = false;
@@ -4125,11 +3745,11 @@
         batchBar.appendChild(batchTop);
 
         const batchBtns = el('div', 'ag-prism-sb-batch-btns');
-        const bMove = el('button', 'ag-prism-sb-batch-btn', '移入');
+        const bMove = el('button', 'ag-prism-sb-batch-btn', T('batchMove'));
         bMove.type = 'button';
-        const bArch = el('button', 'ag-prism-sb-batch-btn', '归档');
+        const bArch = el('button', 'ag-prism-sb-batch-btn', T('batchArchive'));
         bArch.type = 'button';
-        const bDel = el('button', 'ag-prism-sb-batch-btn', '删除');
+        const bDel = el('button', 'ag-prism-sb-batch-btn', T('batchDelete'));
         bDel.type = 'button';
         bDel.setAttribute('data-danger', '1');
 
@@ -4138,9 +3758,9 @@
           const ids = Array.from(selectedBatchIds);
           if (ids.length === 0) return;
           const pop = el('div', 'ag-prism-sidebar-popover');
-          pop.appendChild(el('div', 'ag-prism-menu-note', `批量移动 ${ids.length} 条对话至`));
+          pop.appendChild(el('div', 'ag-prism-menu-note', T('batchMoveTitle', ids.length)));
           pop.appendChild(
-            makeMenuItem('folderMove', 'Pure 根目录', () => {
+            makeMenuItem('folderMove', T('pureRoot'), () => {
               void runBatchChatOp('move', ids, { folderId: null });
             })
           );
@@ -4164,16 +3784,14 @@
           const ids = Array.from(selectedBatchIds);
           if (ids.length === 0) return;
           openModal((box, close) => {
-            box.appendChild(el('h3', 'ag-prism-modal-title', `批量永久删除 ${ids.length} 条对话`));
-            box.appendChild(
-              el('p', 'ag-prism-modal-body', '将彻底删除所选对话及其消息记录（运行中的对话会自动跳过保护），删除后不可恢复。')
-            );
+            box.appendChild(el('h3', 'ag-prism-modal-title', T('batchDelTitle', ids.length)));
+            box.appendChild(el('p', 'ag-prism-modal-body', T('batchDelBody')));
             const row = el('div', 'ag-prism-modal-actions-row');
-            const cBtn = el('button', 'ag-prism-modal-btn', '取消');
+            const cBtn = el('button', 'ag-prism-modal-btn', T('cancel'));
             cBtn.type = 'button';
             cBtn.setAttribute('data-variant', 'ghost');
             cBtn.addEventListener('click', () => close());
-            const dBtn = el('button', 'ag-prism-modal-btn', `永久删除 (${ids.length})`);
+            const dBtn = el('button', 'ag-prism-modal-btn', T('permDelBtn', ids.length));
             dBtn.type = 'button';
             dBtn.setAttribute('data-variant', 'danger');
             dBtn.addEventListener('click', () => {
@@ -4197,8 +3815,8 @@
         policyBtn.type = 'button';
         policyBtn.setAttribute('data-testid', 'prism-sb-policy-btn');
         policyBtn.appendChild(makeMonoSvg('sliders', 13.5));
-        const policyTitleEl = el('span', 'ag-prism-sb-row-title', '能力与扩展');
-        policyBtn.appendChild(policyTitleEl);
+        const policyLbl = el('span', 'ag-prism-sb-row-title', T('capExt'));
+        policyBtn.appendChild(policyLbl);
         const policyCnt = el('span', 'ag-prism-sb-cnt', '');
         policyBtn.appendChild(policyCnt);
         policyBtn.addEventListener('click', () => {
@@ -4210,33 +3828,20 @@
         nav.insertBefore(pane, anchorAfterDock);
         host.chatPaneEl = pane;
         host.chatPaneRefs = {
-          list,
-          searchWrap,
-          searchInput,
-          policyCnt,
-          batchBtn,
-          batchBar,
-          batchCountLbl,
-          bMove,
-          bArch,
-          bDel,
-          newBtnLbl,
-          searchBtn,
-          batchExitBtn,
-          policyTitleEl,
+          list, searchWrap, searchInput, searchBtn, newBtnLbl, policyLbl, policyCnt,
+          batchBtn, batchBar, batchCountLbl, batchExitBtn, bMove, bArch, bDel,
         };
-      }
-      if (host.chatPaneRefs) {
-        const cr = host.chatPaneRefs;
-        if (cr.newBtnLbl) cr.newBtnLbl.textContent = toZhTwUi('新建对话');
-        if (cr.searchBtn) cr.searchBtn.title = toZhTwUi('搜索对话');
-        if (cr.batchBtn) cr.batchBtn.title = toZhTwUi('多选批量管理');
-        if (cr.searchInput) cr.searchInput.placeholder = toZhTwUi('搜索 Chat 对话…');
-        if (cr.batchExitBtn) cr.batchExitBtn.title = toZhTwUi('退出多选');
-        if (cr.bMove) cr.bMove.textContent = toZhTwUi('移入');
-        if (cr.bArch) cr.bArch.textContent = toZhTwUi('归档');
-        if (cr.bDel) cr.bDel.textContent = toZhTwUi('删除');
-        if (cr.policyTitleEl) cr.policyTitleEl.textContent = toZhTwUi('能力与扩展');
+      } else if (host.chatPaneRefs) {
+        const r = host.chatPaneRefs;
+        r.newBtnLbl.textContent = T('newChat');
+        r.searchBtn.title = T('searchChats');
+        r.batchBtn.title = T('batchManage');
+        r.searchInput.placeholder = T('searchPh');
+        r.batchExitBtn.title = T('exitBatch');
+        r.bMove.textContent = T('batchMove');
+        r.bArch.textContent = T('batchArchive');
+        r.bDel.textContent = T('batchDelete');
+        r.policyLbl.textContent = T('capExt');
       }
     }
 
@@ -4262,7 +3867,7 @@
         const inp = el('input', 'ag-prism-modal-input');
         inp.type = 'text';
         inp.value = initialValue || '';
-        inp.placeholder = toZhTwUi(placeholder || '输入新名称…');
+        inp.placeholder = placeholder || T('renamePhDef');
         box.appendChild(inp);
         const submit = () => {
           const v = inp.value.trim();
@@ -4275,11 +3880,11 @@
           else if (e.key === 'Escape') { e.preventDefault(); close(); }
         });
         const row = el('div', 'ag-prism-modal-actions-row');
-        const cancelBtn = el('button', 'ag-prism-modal-btn', '取消');
+        const cancelBtn = el('button', 'ag-prism-modal-btn', T('cancel'));
         cancelBtn.type = 'button';
         cancelBtn.setAttribute('data-variant', 'ghost');
         cancelBtn.addEventListener('click', () => close());
-        const okBtn = el('button', 'ag-prism-modal-btn', '保存');
+        const okBtn = el('button', 'ag-prism-modal-btn', T('save'));
         okBtn.type = 'button';
         okBtn.setAttribute('data-variant', 'primary');
         okBtn.addEventListener('click', submit);
@@ -4306,18 +3911,14 @@
 
     function openDeleteSessionModal(item) {
       openModal((box, close) => {
-        box.appendChild(el('h3', 'ag-prism-modal-title', '永久删除对话？'));
+        box.appendChild(el('h3', 'ag-prism-modal-title', T('delChatTitle')));
         box.appendChild(
-          el(
-            'p',
-            'ag-prism-modal-body',
-            `确认彻底删除「${item.title || item.cascadeId}」吗？删除后无法恢复；若只是暂时收起，建议改为“归档”。`
-          )
+          el('p', 'ag-prism-modal-body', T('delChatBody', item.title || item.cascadeId))
         );
         const actions = el('div', 'ag-prism-modal-actions');
         if (!item.archived) {
           actions.appendChild(
-            buildModalBtn('改为归档（可随时恢复）', {
+            buildModalBtn(T('switchToArchive'), {
               variant: 'primary',
               icon: 'archive',
               onClick: async () => {
@@ -4325,14 +3926,14 @@
                 const r = await callDaemonRpc('archive-chat-session', { cascadeId: item.cascadeId, archived: true });
                 if (r && r.ok) {
                   if (r.result?.navigatedFallback) navigateHostRoute('/');
-                  showToast('已归档该对话');
+                  showToast(T('archivedToast'));
                 }
               },
             })
           );
         }
         actions.appendChild(
-          buildModalBtn('永久删除对话', {
+          buildModalBtn(T('delChatConfirm'), {
             variant: 'danger',
             icon: 'trash',
             onClick: async () => {
@@ -4340,13 +3941,13 @@
               const r = await callDaemonRpc('delete-chat-session', { cascadeId: item.cascadeId });
               if (r && r.ok) {
                 if (r.result?.navigatedFallback) navigateHostRoute('/');
-                showToast('已永久删除对话');
+                showToast(T('delChatToast'));
                 scheduleCatalogSync();
               }
             },
           })
         );
-        actions.appendChild(buildModalBtn('取消', { variant: 'ghost', onClick: () => close() }));
+        actions.appendChild(buildModalBtn(T('cancel'), { variant: 'ghost', onClick: () => close() }));
         box.appendChild(actions);
       });
     }
@@ -4359,22 +3960,22 @@
           if (r.result?.navigatedFallback) navigateHostRoute('/');
           showToast(
             childAction === 'delete'
-              ? `已删除文件夹及 ${count} 条对话`
+              ? T('delFolderToastDel', count)
               : childAction === 'archive'
-              ? `已归档 ${count} 条对话并删除文件夹`
-              : '已删除文件夹'
+              ? T('delFolderToastArch', count)
+              : T('delFolderToast')
           );
           scheduleCatalogSync();
         }
       };
       openModal((box, close) => {
-        box.appendChild(el('h3', 'ag-prism-modal-title', `删除文件夹「${folder.name}」`));
+        box.appendChild(el('h3', 'ag-prism-modal-title', T('delFolderTitle', folder.name)));
         if (count === 0) {
-          box.appendChild(el('p', 'ag-prism-modal-body', '该文件夹目前为空，确认删除吗？'));
+          box.appendChild(el('p', 'ag-prism-modal-body', T('delFolderEmpty')));
           const row = el('div', 'ag-prism-modal-actions-row');
-          row.appendChild(buildModalBtn('取消', { variant: 'ghost', onClick: () => close() }));
+          row.appendChild(buildModalBtn(T('cancel'), { variant: 'ghost', onClick: () => close() }));
           row.appendChild(
-            buildModalBtn('删除文件夹', {
+            buildModalBtn(T('delFolderBtn'), {
               variant: 'danger',
               onClick: () => {
                 close();
@@ -4385,12 +3986,10 @@
           box.appendChild(row);
           return;
         }
-        box.appendChild(
-          el('p', 'ag-prism-modal-body', `该文件夹内包含 ${count} 条对话，请选择如何处理这些对话：`)
-        );
+        box.appendChild(el('p', 'ag-prism-modal-body', T('delFolderHas', count)));
         const actions = el('div', 'ag-prism-modal-actions');
         actions.appendChild(
-          buildModalBtn(`仅删文件夹（${count} 条对话移回 Pure）`, {
+          buildModalBtn(T('delFolderOnly', count), {
             variant: 'primary',
             icon: 'folderMove',
             onClick: () => {
@@ -4400,7 +3999,7 @@
           })
         );
         actions.appendChild(
-          buildModalBtn(`归档全部 ${count} 条对话并删除文件夹`, {
+          buildModalBtn(T('delFolderArchAll', count), {
             icon: 'archive',
             onClick: () => {
               close();
@@ -4409,7 +4008,7 @@
           })
         );
         actions.appendChild(
-          buildModalBtn(`永久删除全部 ${count} 条对话与文件夹`, {
+          buildModalBtn(T('delFolderDelAll', count), {
             variant: 'danger',
             icon: 'trash',
             onClick: () => {
@@ -4418,7 +4017,7 @@
             },
           })
         );
-        actions.appendChild(buildModalBtn('取消', { variant: 'ghost', onClick: () => close() }));
+        actions.appendChild(buildModalBtn(T('cancel'), { variant: 'ghost', onClick: () => close() }));
         box.appendChild(actions);
       });
     }
@@ -4431,23 +4030,23 @@
           if (r.result?.navigatedFallback) navigateHostRoute('/');
           showToast(
             childAction === 'delete'
-              ? `已移除工作区并永久删除 ${count} 条对话`
+              ? T('delWsToastDel', count)
               : childAction === 'archive'
-              ? `已归档 ${count} 条对话并移除工作区`
-              : '已移除 Spark 工作区'
+              ? T('delWsToastArch', count)
+              : T('delWsToast')
           );
           scheduleCatalogSync();
         }
       };
       openModal((box, close) => {
-        box.appendChild(el('h3', 'ag-prism-modal-title', `删除 Spark 工作区「${project.name}」`));
+        box.appendChild(el('h3', 'ag-prism-modal-title', T('delWsTitle', project.name)));
         if (count === 0) {
-          box.appendChild(el('p', 'ag-prism-modal-body', '该工作区目前没有关联对话，确认从 Spark 移除吗？'));
-          box.appendChild(el('div', 'ag-prism-modal-note', '安全提示：仅解除工作区绑定，绝不会删除你本地磁盘上的原始文件。'));
+          box.appendChild(el('p', 'ag-prism-modal-body', T('delWsEmpty')));
+          box.appendChild(el('div', 'ag-prism-modal-note', T('delWsNoteEmpty')));
           const row = el('div', 'ag-prism-modal-actions-row');
-          row.appendChild(buildModalBtn('取消', { variant: 'ghost', onClick: () => close() }));
+          row.appendChild(buildModalBtn(T('cancel'), { variant: 'ghost', onClick: () => close() }));
           row.appendChild(
-            buildModalBtn('确认移除', {
+            buildModalBtn(T('confirmRemove'), {
               variant: 'danger',
               onClick: () => {
                 close();
@@ -4458,13 +4057,11 @@
           box.appendChild(row);
           return;
         }
-        box.appendChild(
-          el('p', 'ag-prism-modal-body', `该工作区内包含 ${count} 条对话，请选择如何处理这些对话：`)
-        );
-        box.appendChild(el('div', 'ag-prism-modal-note', '安全提示：所有选项均仅处理对话记录与绑定关系，绝不会删除本地磁盘文件夹中的文件。'));
+        box.appendChild(el('p', 'ag-prism-modal-body', T('delWsHas', count)));
+        box.appendChild(el('div', 'ag-prism-modal-note', T('delWsNoteHas')));
         const actions = el('div', 'ag-prism-modal-actions');
         actions.appendChild(
-          buildModalBtn(`解绑工作区（${count} 条对话移回 Pure）`, {
+          buildModalBtn(T('delWsUnbind', count), {
             variant: 'primary',
             icon: 'folderMove',
             onClick: () => {
@@ -4474,7 +4071,7 @@
           })
         );
         actions.appendChild(
-          buildModalBtn(`归档全部 ${count} 条对话并移除工作区`, {
+          buildModalBtn(T('delWsArchAll', count), {
             icon: 'archive',
             onClick: () => {
               close();
@@ -4483,7 +4080,7 @@
           })
         );
         actions.appendChild(
-          buildModalBtn(`永久删除全部 ${count} 条对话并移除工作区`, {
+          buildModalBtn(T('delWsDelAll', count), {
             variant: 'danger',
             icon: 'trash',
             onClick: () => {
@@ -4492,7 +4089,7 @@
             },
           })
         );
-        actions.appendChild(buildModalBtn('取消', { variant: 'ghost', onClick: () => close() }));
+        actions.appendChild(buildModalBtn(T('cancel'), { variant: 'ghost', onClick: () => close() }));
         box.appendChild(actions);
       });
     }
@@ -4509,7 +4106,7 @@
         }
         const md = typeof res === 'string' ? res : typeof res?.markdown === 'string' ? res.markdown : '';
         if (!md) {
-          showToast('当前对话暂无可导出的 Markdown 内容');
+          showToast(T('exportEmpty'));
           return;
         }
         if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -4525,9 +4122,9 @@
           a.click();
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 1500);
         }
-        showToast('已导出 Markdown 并复制到剪贴板');
+        showToast(T('exportOk'));
       } catch {
-        showToast('导出 Markdown 失败');
+        showToast(T('exportFail'));
       }
     }
 
@@ -4535,9 +4132,9 @@
       const pop = el('div', 'ag-prism-sidebar-popover');
       if (item.status === 'running') {
         pop.appendChild(
-          makeMenuItem('stop', '停止运行', () => {
+          makeMenuItem('stop', T('stopRun'), () => {
             void callDaemonRpc('cancel-chat-session', { cascadeId: item.cascadeId }).then((r) => {
-              if (r && r.ok) showToast('已请求停止对话');
+              if (r && r.ok) showToast(T('stopRequested'));
             });
           })
         );
@@ -4545,14 +4142,14 @@
       }
       if (!item.archived) {
         pop.appendChild(
-          makeMenuItem('pin', item.pinned ? '取消置顶' : '置顶对话', () => {
+          makeMenuItem('pin', item.pinned ? T('unpinChat') : T('pinChat'), () => {
             void callDaemonRpc('pin-chat-session', { cascadeId: item.cascadeId, pinned: !item.pinned });
           })
         );
       }
       pop.appendChild(
-        makeMenuItem('edit', '重命名对话', () => {
-          openRenameModal('重命名对话', item.title || '', '输入新对话标题…', (newTitle) => {
+        makeMenuItem('edit', T('renameChat'), () => {
+          openRenameModal(T('renameChat'), item.title || '', T('renameChatPh'), (newTitle) => {
             void callDaemonRpc('rename-chat-session', { cascadeId: item.cascadeId, title: newTitle });
           });
         })
@@ -4563,7 +4160,7 @@
           pop.appendChild(el('div', 'ag-prism-menu-sep'));
           if (item.placement?.folderId) {
             pop.appendChild(
-              makeMenuItem('folderMove', '移回 Pure 根目录', () => {
+              makeMenuItem('folderMove', T('moveToPure'), () => {
                 void callDaemonRpc('move-chat-session', {
                   cascadeId: item.cascadeId,
                   placement: { kind: 'knowledge', folderId: null },
@@ -4575,7 +4172,7 @@
             const f = folders[i];
             if (item.placement?.folderId === f.id) continue;
             pop.appendChild(
-              makeMenuItem('folder', `移入：${f.name}`, () => {
+              makeMenuItem('folder', T('moveToFolder', f.name), () => {
                 void callDaemonRpc('move-chat-session', {
                   cascadeId: item.cascadeId,
                   placement: { kind: 'knowledge', folderId: f.id },
@@ -4587,56 +4184,56 @@
       }
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('download', '导出为 Markdown', () => {
+        makeMenuItem('download', T('exportMd'), () => {
           void exportChatMarkdown(item);
         })
       );
       pop.appendChild(
-        makeMenuItem(item.archived ? 'restore' : 'archive', item.archived ? '从归档恢复' : '归档对话', () => {
+        makeMenuItem(item.archived ? 'restore' : 'archive', item.archived ? T('restoreChat') : T('archiveChat'), () => {
           void callDaemonRpc('archive-chat-session', {
             cascadeId: item.cascadeId,
             archived: !item.archived,
           }).then((r) => {
             if (r && r.ok) {
               if (r.result?.navigatedFallback) navigateHostRoute('/');
-              showToast(item.archived ? '已恢复该对话' : '已归档该对话');
+              showToast(item.archived ? T('restoredToast') : T('archivedToast'));
             }
           });
         })
       );
       pop.appendChild(
-        makeMenuItem('trash', '永久删除', () => {
+        makeMenuItem('trash', T('permDelete'), () => {
           openDeleteSessionModal(item);
         }, true)
       );
       mountPopover(pop, anchorEl, false);
     }
 
+    function openNewChatDraft(draft) {
+      greetingSeed = Math.floor(Math.random() * 100);
+      void callDaemonRpc('navigate', { mode: 'chat', view: '/', navRev: snapshot.navRev }).then(() => {
+        void callDaemonRpc('set-chat-draft', { draft, navRev: snapshot.navRev, draftRev: snapshot.draftRev });
+      });
+      navigateHostRoute('/');
+    }
+
     function openKnowledgeFolderMenu(folder, anchorEl) {
       const pop = el('div', 'ag-prism-sidebar-popover');
       pop.appendChild(
-        makeMenuItem('plus', '在此文件夹新建对话', () => {
-          greetingSeed = Math.floor(Math.random() * 100);
-          void callDaemonRpc('navigate', { mode: 'chat', view: '/', navRev: snapshot.navRev }).then(() => {
-            void callDaemonRpc('set-chat-draft', {
-              draft: { kind: 'knowledge', folderId: folder.id, sparkProjectId: null },
-              navRev: snapshot.navRev,
-              draftRev: snapshot.draftRev,
-            });
-          });
-          navigateHostRoute('/');
+        makeMenuItem('plus', T('newChatInFolder'), () => {
+          openNewChatDraft({ kind: 'knowledge', folderId: folder.id, sparkProjectId: null });
         })
       );
       pop.appendChild(
-        makeMenuItem('edit', '重命名文件夹', () => {
-          openRenameModal('重命名文件夹', folder.name, '输入新文件夹名…', (newName) => {
+        makeMenuItem('edit', T('renameFolder'), () => {
+          openRenameModal(T('renameFolder'), folder.name, T('renameFolderPh'), (newName) => {
             void callDaemonRpc('rename-knowledge-folder', { folderId: folder.id, name: newName });
           });
         })
       );
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('trash', '删除文件夹…', () => {
+        makeMenuItem('trash', T('deleteFolderMenu'), () => {
           openDeleteFolderModal(folder);
         }, true)
       );
@@ -4646,38 +4243,30 @@
     function openSparkWorkspaceMenu(project, anchorEl) {
       const pop = el('div', 'ag-prism-sidebar-popover');
       pop.appendChild(
-        makeMenuItem('plus', '在此工作区新建对话', () => {
-          greetingSeed = Math.floor(Math.random() * 100);
-          void callDaemonRpc('navigate', { mode: 'chat', view: '/', navRev: snapshot.navRev }).then(() => {
-            void callDaemonRpc('set-chat-draft', {
-              draft: { kind: 'spark', folderId: null, sparkProjectId: project.id },
-              navRev: snapshot.navRev,
-              draftRev: snapshot.draftRev,
-            });
-          });
-          navigateHostRoute('/');
+        makeMenuItem('plus', T('newChatInWs'), () => {
+          openNewChatDraft({ kind: 'spark', folderId: null, sparkProjectId: project.id });
         })
       );
       pop.appendChild(
-        makeMenuItem('edit', '重命名工作区', () => {
-          openRenameModal('重命名工作区显示名', project.name, '输入工作区显示名…', (newName) => {
+        makeMenuItem('edit', T('renameWs'), () => {
+          openRenameModal(T('renameWsTitle'), project.name, T('renameWsPh'), (newName) => {
             void callDaemonRpc('rename-spark-project', { sparkProjectId: project.id, name: newName });
           });
         })
       );
       pop.appendChild(
-        makeMenuItem('file', '预览 / 导入目录文件…', () => {
+        makeMenuItem('file', T('previewImportFiles'), () => {
           openSparkFilesPopover(anchorEl, project.id);
         })
       );
       pop.appendChild(
-        makeMenuItem('external', '在文件夹中打开', () => {
+        makeMenuItem('external', T('openInFolder'), () => {
           void callDaemonRpc('reveal-spark-project', { sparkProjectId: project.id });
         })
       );
       pop.appendChild(el('div', 'ag-prism-menu-sep'));
       pop.appendChild(
-        makeMenuItem('trash', '删除 / 解绑工作区…', () => {
+        makeMenuItem('trash', T('delUnlinkWsMenu'), () => {
           openDeleteSparkModal(project);
         }, true)
       );
@@ -4697,8 +4286,9 @@
         selectedBatchIds.clear();
         multiSelectMode = false;
         if (host.chatPaneRefs && host.chatPaneRefs.batchBtn) host.chatPaneRefs.batchBtn.style.color = '';
-        const verb = op === 'delete' ? '删除' : op === 'archive' ? '归档' : '移动';
-        showToast(skN > 0 ? `已批量${verb} ${okN} 条对话（跳过 ${skN} 条运行中或受限项）` : `已批量${verb} ${okN} 条对话`);
+        const kDone = op === 'delete' ? 'batchDelDone' : op === 'archive' ? 'batchArchDone' : 'batchMoveDone';
+        const kSkip = op === 'delete' ? 'batchDelSkip' : op === 'archive' ? 'batchArchSkip' : 'batchMoveSkip';
+        showToast(skN > 0 ? T(kSkip, okN, skN) : T(kDone, okN));
         scheduleCatalogSync();
         renderChatSidebarList();
       }
@@ -4747,7 +4337,7 @@
       const refs = host.chatPaneRefs;
       refs.batchBar.style.display = multiSelectMode ? 'flex' : 'none';
       const n = selectedBatchIds.size;
-      refs.batchCountLbl.textContent = toZhTwUi(`已选 ${n} 项`);
+      refs.batchCountLbl.textContent = T('batchSelected', n);
       refs.bMove.disabled = n === 0;
       refs.bArch.disabled = n === 0;
       refs.bDel.disabled = n === 0;
@@ -4813,6 +4403,7 @@
       });
       btn.addEventListener('contextmenu', (e) => {
         e.preventDefault();
+        e.stopPropagation();
         openChatSessionMenu(item, btn);
       });
 
@@ -4820,7 +4411,7 @@
       if (!multiSelectMode) {
         const moreBtn = el('button', 'ag-prism-sb-act-btn');
         moreBtn.type = 'button';
-        moreBtn.title = toZhTwUi('更多操作');
+        moreBtn.title = T('moreActions');
         moreBtn.appendChild(makeMonoSvg('more', 13));
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4849,7 +4440,7 @@
         .join(';');
       const archCount = Number(proj.archived?.totalCount ?? 0);
       const archSig = ((proj.archived && proj.archived.items) || []).map(fmtItem).join(';');
-      return `${activeUiLang}#${dayKey}#${activeCid}#${q}#${multiSelectMode ? 1 : 0}#${selIds}#${inlineFolderOpen ? 1 : 0}#${inlineBoxOpen ? 1 : 0}#${archivedOpen ? 1 : 0}#${draggingCid || ''}#${kRootSig}#${kFoldersSig}#${sProjSig}#${archCount}:${archSig}`;
+      return `${getCurrentLang()}#${dayKey}#${activeCid}#${q}#${multiSelectMode ? 1 : 0}#${selIds}#${inlineFolderOpen ? 1 : 0}#${inlineBoxOpen ? 1 : 0}#${archivedOpen ? 1 : 0}#${draggingCid || ''}#${kRootSig}#${kFoldersSig}#${sProjSig}#${archCount}:${archSig}`;
     }
 
     function renderChatSidebarList() {
@@ -4892,7 +4483,7 @@
         kRight.appendChild(el('span', 'ag-prism-sb-cnt', String(kTotal)));
         const addF = el('button', 'ag-prism-sb-icon-btn');
         addF.type = 'button';
-        addF.title = toZhTwUi('新建子文件夹');
+        addF.title = T('newSubfolder');
         addF.appendChild(makeMonoSvg('plus', 12));
         addF.addEventListener('click', () => {
           inlineFolderOpen = !inlineFolderOpen;
@@ -4902,7 +4493,7 @@
         kSec.appendChild(kRight);
         bindChatDropZone(kSec, (cid) => {
           void callDaemonRpc('move-chat-session', { cascadeId: cid, placement: { kind: 'knowledge', folderId: null } });
-          showToast('已移回 Pure 根目录');
+          showToast(T('movedToPure'));
         });
         list.appendChild(kSec);
 
@@ -4910,10 +4501,10 @@
         const pinDropEl = el('div', 'ag-prism-sb-pin-drop');
         pinDropEl.style.display = draggingCid ? 'flex' : 'none';
         pinDropEl.appendChild(makeMonoSvg('pin', 11));
-        pinDropEl.appendChild(el('span', '', '拖到此处快速置顶'));
+        pinDropEl.appendChild(el('span', '', T('dropToPin')));
         bindChatDropZone(pinDropEl, (cid) => {
           void callDaemonRpc('pin-chat-session', { cascadeId: cid, pinned: true });
-          showToast('已置顶该对话');
+          showToast(T('pinnedToast'));
         });
         host.chatPaneRefs.pinDropEl = pinDropEl;
         list.appendChild(pinDropEl);
@@ -4922,7 +4513,7 @@
           const box = el('div', 'ag-prism-sb-inline-box');
           const inp = el('input', 'ag-prism-sb-inline-input');
           inp.type = 'text';
-          inp.placeholder = toZhTwUi('输入文件夹名回车创建…');
+          inp.placeholder = T('newFolderPh');
           inp.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
               inlineFolderOpen = false;
@@ -4941,11 +4532,11 @@
         if (kRoot.length > 0) {
           const nowMs = Date.now();
           const groupMeta = [
-            { key: 'pinned', label: '置顶' },
-            { key: 'today', label: '今天' },
-            { key: 'yesterday', label: '昨天' },
-            { key: 'week', label: '7 天内' },
-            { key: 'earlier', label: '更早' },
+            { key: 'pinned', label: T('grpPinned') },
+            { key: 'today', label: T('grpToday') },
+            { key: 'yesterday', label: T('grpYesterday') },
+            { key: 'week', label: T('grpWeek') },
+            { key: 'earlier', label: T('grpEarlier') },
           ];
           const buckets = { pinned: [], today: [], yesterday: [], week: [], earlier: [] };
           for (let i = 0; i < kRoot.length; i++) {
@@ -4961,7 +4552,7 @@
             if (gm.key === 'pinned') {
               bindChatDropZone(lbl, (cid) => {
                 void callDaemonRpc('pin-chat-session', { cascadeId: cid, pinned: true });
-                showToast('已置顶该对话');
+                showToast(T('pinnedToast'));
               });
             }
             list.appendChild(lbl);
@@ -4978,7 +4569,7 @@
           const gw = el('div', 'ag-prism-sb-group-wrap');
           bindChatDropZone(gw, (cid) => {
             void callDaemonRpc('move-chat-session', { cascadeId: cid, placement: { kind: 'knowledge', folderId: f.id } });
-            showToast(`已移入文件夹「${f.name}」`);
+            showToast(T('movedToFolder', f.name));
           });
           const gh = el('button', 'ag-prism-sb-group-head');
           gh.type = 'button';
@@ -5007,29 +4598,22 @@
           });
           gh.addEventListener('contextmenu', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             openKnowledgeFolderMenu(f, gh);
           });
 
           const fActs = el('div', 'ag-prism-sb-row-actions');
           const fNew = el('button', 'ag-prism-sb-act-btn');
           fNew.type = 'button';
-          fNew.title = toZhTwUi('在此文件夹新建对话');
+          fNew.title = T('newChatInFolder');
           fNew.appendChild(makeMonoSvg('plus', 12));
           fNew.addEventListener('click', (e) => {
             e.stopPropagation();
-            greetingSeed = Math.floor(Math.random() * 100);
-            void callDaemonRpc('navigate', { mode: 'chat', view: '/', navRev: snapshot.navRev }).then(() => {
-              void callDaemonRpc('set-chat-draft', {
-                draft: { kind: 'knowledge', folderId: f.id, sparkProjectId: null },
-                navRev: snapshot.navRev,
-                draftRev: snapshot.draftRev,
-              });
-            });
-            navigateHostRoute('/');
+            openNewChatDraft({ kind: 'knowledge', folderId: f.id, sparkProjectId: null });
           });
           const fMore = el('button', 'ag-prism-sb-act-btn');
           fMore.type = 'button';
-          fMore.title = toZhTwUi('文件夹操作');
+          fMore.title = T('folderActions');
           fMore.appendChild(makeMonoSvg('more', 13));
           fMore.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -5044,7 +4628,7 @@
           list.appendChild(fGrid);
         }
         if (kRoot.length === 0 && kFolders.length === 0) {
-          list.appendChild(el('div', 'ag-prism-sb-empty', '暂无对话'));
+          list.appendChild(el('div', 'ag-prism-sb-empty', T('emptyChats')));
         }
 
         const sProjects = proj.spark.projects || [];
@@ -5057,7 +4641,7 @@
         sRight.appendChild(el('span', 'ag-prism-sb-cnt', String(sProjects.length)));
         const addBox = el('button', 'ag-prism-sb-icon-btn');
         addBox.type = 'button';
-        addBox.title = toZhTwUi('新建工作文件夹');
+        addBox.title = T('newWorkFolder');
         addBox.appendChild(makeMonoSvg('plus', 12));
         addBox.addEventListener('click', () => {
           inlineBoxOpen = !inlineBoxOpen;
@@ -5071,7 +4655,7 @@
           const box = el('div', 'ag-prism-sb-inline-box');
           const inp = el('input', 'ag-prism-sb-inline-input');
           inp.type = 'text';
-          inp.placeholder = toZhTwUi('输入工作文件夹名回车创建…');
+          inp.placeholder = T('newWorkFolderPh');
           inp.addEventListener('keydown', async (e) => {
             if (e.key === 'Enter' && inp.value.trim()) {
               const nm = inp.value.trim();
@@ -5095,7 +4679,7 @@
         }
 
         if (sProjects.length === 0) {
-          list.appendChild(el('div', 'ag-prism-sb-empty', '切至 Spark 选择本地目录或新建工作文件夹'));
+          list.appendChild(el('div', 'ag-prism-sb-empty', T('sparkEmptyHint')));
         } else {
           for (let i = 0; i < sProjects.length; i++) {
             const p = sProjects[i];
@@ -5109,7 +4693,7 @@
             gh.appendChild(ch);
             gh.appendChild(makeMonoSvg('folder', 12.5));
             gh.appendChild(el('span', 'ag-prism-sb-row-title', p.name));
-            if (p.sharedWithCode) gh.appendChild(el('span', 'ag-prism-sb-row-tag', '共享'));
+            if (p.sharedWithCode) gh.appendChild(el('span', 'ag-prism-sb-row-tag', T('tagShared')));
             gh.appendChild(el('span', 'ag-prism-sb-cnt', String(pItems.length)));
 
             const pGrid = el('div', 'ag-prism-sb-folder-grid');
@@ -5129,29 +4713,22 @@
             });
             gh.addEventListener('contextmenu', (e) => {
               e.preventDefault();
+              e.stopPropagation();
               openSparkWorkspaceMenu(p, gh);
             });
 
             const pActs = el('div', 'ag-prism-sb-row-actions');
             const pNew = el('button', 'ag-prism-sb-act-btn');
             pNew.type = 'button';
-            pNew.title = toZhTwUi('在此工作区新建对话');
+            pNew.title = T('newChatInWs');
             pNew.appendChild(makeMonoSvg('plus', 12));
             pNew.addEventListener('click', (e) => {
               e.stopPropagation();
-              greetingSeed = Math.floor(Math.random() * 100);
-              void callDaemonRpc('navigate', { mode: 'chat', view: '/', navRev: snapshot.navRev }).then(() => {
-                void callDaemonRpc('set-chat-draft', {
-                  draft: { kind: 'spark', folderId: null, sparkProjectId: p.id },
-                  navRev: snapshot.navRev,
-                  draftRev: snapshot.draftRev,
-                });
-              });
-              navigateHostRoute('/');
+              openNewChatDraft({ kind: 'spark', folderId: null, sparkProjectId: p.id });
             });
             const pMore = el('button', 'ag-prism-sb-act-btn');
             pMore.type = 'button';
-            pMore.title = toZhTwUi('工作区操作');
+            pMore.title = T('wsActions');
             pMore.appendChild(makeMonoSvg('more', 13));
             pMore.addEventListener('click', (e) => {
               e.stopPropagation();
@@ -5179,7 +4756,7 @@
           ach.appendChild(makeMonoSvg('chevron', 11));
           ah.appendChild(ach);
           ah.appendChild(makeMonoSvg('archive', 12));
-          ah.appendChild(el('span', 'ag-prism-sb-row-title', '已归档'));
+          ah.appendChild(el('span', 'ag-prism-sb-row-title', T('archivedSec')));
           ah.appendChild(el('span', 'ag-prism-sb-cnt', String(archivedItems.length)));
 
           const aGrid = el('div', 'ag-prism-sb-folder-grid');
@@ -5222,7 +4799,6 @@
 
     function renderChatHome() {
       runGuarded(() => {
-        getCurrentLang();
         const shouldShow = Boolean(host.engaged && snapshot && snapshot.activeMode === 'chat' && snapshot.currentView === '/');
         const mainHost = resolveMainCanvasHost();
 
@@ -5237,7 +4813,6 @@
           const container = markOwnedRoot(el('div', 'ag-prism-chat-home'));
           container.setAttribute('data-testid', 'prism-live-chat-home');
           container.setAttribute('data-visible', '0');
-          container.setAttribute('data-hibernated', '1');
 
           const aura = el('div', 'ag-prism-chat-aura');
           aura.appendChild(el('div', 'ag-prism-aura-orb ag-prism-orb-a'));
@@ -5258,6 +4833,9 @@
 
           const wrap = el('div', 'ag-prism-vessel-wrap');
           const vessel = el('div', 'ag-prism-vessel');
+          const vesselHalo = el('div', 'ag-prism-vessel-halo');
+          vesselHalo.setAttribute('aria-hidden', 'true');
+          vessel.appendChild(vesselHalo);
           vessel.addEventListener('focusin', () => {
             wrap.setAttribute('data-focused', '1');
             aura.setAttribute('data-focused', '1');
@@ -5297,7 +4875,7 @@
                 const names = await importFilesToSpark(docs, spkId);
                 if (names.length > 0) {
                   const refsTxt = names.map((n) => `@${n}`).join(' ');
-                  composerText = composerText ? `${composerText} ${refsTxt}` : `请帮我处理刚放入文件夹的 ${refsTxt}：`;
+                  composerText = composerText ? `${composerText} ${refsTxt}` : T('dropPromptTpl', refsTxt);
                   input.textContent = composerText;
                   renderChatHome();
                 }
@@ -5356,7 +4934,7 @@
           const left = el('div', 'ag-prism-chat-bar-g');
           const plusBtn = el('button', 'ag-prism-sb-icon-btn');
           plusBtn.type = 'button';
-          plusBtn.title = toZhTwUi('附加文件与选项');
+          plusBtn.title = T('plusBtnTitle');
           plusBtn.appendChild(makeMonoSvg('plus', 15));
           plusBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -5424,7 +5002,7 @@
           const projBtn = el('button', 'ag-prism-ghost-btn');
           projBtn.type = 'button';
           projBtn.appendChild(makeMonoSvg('folder', 13));
-          const projLbl = el('span', '', '工作文件夹');
+          const projLbl = el('span', '', T('workFolder'));
           projBtn.appendChild(projLbl);
           projBtn.appendChild(makeMonoSvg('chevronDown', 11));
           projBtn.addEventListener('click', (e) => {
@@ -5435,10 +5013,10 @@
 
           const filesBtn = el('button', 'ag-prism-ghost-btn');
           filesBtn.type = 'button';
-          filesBtn.title = toZhTwUi('预览或导入工作文件夹内的文件');
+          filesBtn.title = T('dirFilesTitle');
           filesBtn.appendChild(makeMonoSvg('file', 13));
-          const filesLbl = el('span', '', '目录文件');
-          filesBtn.appendChild(filesLbl);
+          const filesBtnLbl = el('span', '', T('dirFiles'));
+          filesBtn.appendChild(filesBtnLbl);
           filesBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             openSparkFilesPopover(filesBtn, snapshot?.chatDraft?.sparkProjectId);
@@ -5448,7 +5026,7 @@
           const fenceBtn = el('button', 'ag-prism-ghost-btn');
           fenceBtn.type = 'button';
           fenceBtn.appendChild(makeMonoSvg('shield', 13));
-          const fenceLbl = el('span', '', '安全保护');
+          const fenceLbl = el('span', '', T('safetyGuard'));
           fenceBtn.appendChild(fenceLbl);
           fenceBtn.appendChild(makeMonoSvg('chevronDown', 11));
           fenceBtn.addEventListener('click', (e) => {
@@ -5479,8 +5057,8 @@
           container.appendChild(inner);
 
           container._refs = {
-            aura, mark, eyeTxt, h1, wrap, attStrip, input, subSeg, kBtn, sBtn,
-            modelLbl, sendBtn, projLbl, fenceLbl, filesBtn, filesLbl, plusBtn, starterRow,
+            aura, mark, eyeTxt, h1, wrap, attStrip, input, plusBtn, subSeg, kBtn, sBtn,
+            modelLbl, sendBtn, projLbl, fenceLbl, filesBtn, filesBtnLbl, starterRow,
           };
           if (host.chatHomeHostEl && host.chatHomeHostPrevPos !== null) {
             host.chatHomeHostEl.style.position = host.chatHomeHostPrevPos;
@@ -5497,30 +5075,12 @@
 
         const refs = host.chatHomeEl._refs;
         if (!shouldShow) {
-          const wasVisible = host.chatHomeEl.getAttribute('data-visible') === '1';
           host.chatHomeEl.setAttribute('data-visible', '0');
           refs.aura.setAttribute('data-paused', '1');
-          if (currentCfg.motionLevel === 'off' || !wasVisible) {
-            host.chatHomeEl.setAttribute('data-hibernated', '1');
-          } else if (!chatHomeHibernateTimer) {
-            chatHomeHibernateTimer = setTimeout(() => {
-              chatHomeHibernateTimer = null;
-              runGuarded(() => {
-                if (host.chatHomeEl && host.chatHomeEl.getAttribute('data-visible') === '0') {
-                  host.chatHomeEl.setAttribute('data-hibernated', '1');
-                }
-              });
-            }, 260);
-          }
           return;
         }
 
         // 原地增量热更（保证 Knowledge <-> Spark 切换 0px 跳动且所有 CSS 过渡自然执行）
-        if (chatHomeHibernateTimer) {
-          clearTimeout(chatHomeHibernateTimer);
-          chatHomeHibernateTimer = null;
-        }
-        host.chatHomeEl.removeAttribute('data-hibernated');
         const isSpark = snapshot.chatDraft && snapshot.chatDraft.kind === 'spark';
         const paused = document.hidden || currentCfg.motionLevel === 'off';
         host.chatHomeEl.setAttribute('data-visible', '1');
@@ -5532,7 +5092,7 @@
         const wantBrand = isSpark ? 'antigravity' : 'gemini';
         if (refs.mark.getAttribute('data-brand') !== wantBrand) {
           clearNode(refs.mark);
-          refs.mark.appendChild(makeBrandSvg(OFFICIAL_GEMINI_COLOR_SVG, 18));
+          refs.mark.appendChild(makeBrandSvg(isSpark ? OFFICIAL_ANTIGRAVITY_COLOR_SVG : OFFICIAL_GEMINI_COLOR_SVG, 22));
           refs.mark.setAttribute('data-brand', wantBrand);
           refs.mark.setAttribute('data-pop', '0');
           if (typeof requestAnimationFrame === 'function') {
@@ -5542,11 +5102,15 @@
           }
         }
 
-        const hero = formatHero(getCurrentLang(), getUserDisplayName(), greetingSeed);
+        const curLang = getCurrentLang();
+        const hero = formatHero(curLang, getUserDisplayName(), greetingSeed);
         if (refs.eyeTxt.textContent !== hero.eyebrow) refs.eyeTxt.textContent = hero.eyebrow;
         if (refs.h1.textContent !== hero.headline) refs.h1.textContent = hero.headline;
 
-        refs.input.setAttribute('data-placeholder', toZhTwUi(isSpark ? '交给我一件要处理的事务…' : '问点什么，或整理一份想法…'));
+        refs.input.setAttribute('data-placeholder', isSpark ? T('phSpark') : T('phAskHome'));
+        if (refs.plusBtn) refs.plusBtn.title = T('plusBtnTitle');
+        if (refs.filesBtn) refs.filesBtn.title = T('dirFilesTitle');
+        if (refs.filesBtnLbl) refs.filesBtnLbl.textContent = T('dirFiles');
         if (document.activeElement !== refs.input && refs.input.textContent !== composerText) {
           refs.input.textContent = composerText;
         }
@@ -5554,36 +5118,33 @@
         refs.kBtn.setAttribute('data-active', isSpark ? '0' : '1');
         refs.sBtn.setAttribute('data-active', isSpark ? '1' : '0');
 
-        const effShort = toZhTwUi((CHAT_EFFORT_TIERS.find((t) => t.id === selectedEffort) || CHAT_EFFORT_TIERS[2]).label);
-        refs.modelLbl.textContent = `${selectedModel} · ${effShort}`;
+        const effTier = CHAT_EFFORT_TIERS.find((t) => t.id === selectedEffort) || CHAT_EFFORT_TIERS[2];
+        refs.modelLbl.textContent = `${selectedModel} · ${T(effTier.lblKey)}`;
         const ready = Boolean(composerText.trim() || pendingAttachments.length > 0);
         refs.sendBtn.setAttribute('data-ready', ready ? '1' : '0');
         refs.sendBtn.disabled = !ready;
 
         const proj = (snapshot.sparkProjects || []).find((p) => p.id === snapshot.chatDraft?.sparkProjectId) || null;
-        refs.projLbl.textContent = proj ? proj.name : toZhTwUi('工作文件夹');
-        refs.fenceLbl.textContent = toZhTwUi(proj && proj.sharedWithCode ? '共享目录 · 已保护' : '安全保护');
-        if (refs.plusBtn) refs.plusBtn.title = toZhTwUi('附加文件与选项');
-        if (refs.filesBtn) refs.filesBtn.title = toZhTwUi('预览或导入工作文件夹内的文件');
-        if (refs.filesLbl) refs.filesLbl.textContent = toZhTwUi('目录文件');
+        refs.projLbl.textContent = proj ? proj.name : T('workFolder');
+        refs.fenceLbl.textContent = proj && proj.sharedWithCode ? T('sharedProtected') : T('safetyGuard');
 
         // 淡雅起手灵感胶囊（按 Pure / Spark 切换，可一键关闭持久化）
         const policy = getEffectiveChatPolicy();
         const showChips = Boolean(policy.showStarterChips && !composerText.trim() && pendingAttachments.length === 0);
         refs.starterRow.setAttribute('data-hidden', showChips ? '0' : '1');
         const chipsKind = isSpark ? 'spark' : 'pure';
-        if (refs.starterRow.getAttribute('data-chips-kind') !== `${chipsKind}:${activeUiLang}`) {
-          refs.starterRow.setAttribute('data-chips-kind', `${chipsKind}:${activeUiLang}`);
+        const chipsSig = `${chipsKind}:${curLang}`;
+        if (refs.starterRow.getAttribute('data-chips-kind') !== chipsSig) {
+          refs.starterRow.setAttribute('data-chips-kind', chipsSig);
           clearNode(refs.starterRow);
-          const preset = CHAT_STARTER_CHIPS[chipsKind] || CHAT_STARTER_CHIPS.pure;
+          const preset = getStarterChips(chipsKind);
           for (let i = 0; i < preset.length; i++) {
             const item = preset[i];
             const cb = el('button', 'ag-prism-starter-chip', item.label);
             cb.type = 'button';
             cb.addEventListener('click', () => {
-              const promptTxt = toZhTwUi(item.prompt);
-              composerText = promptTxt;
-              refs.input.textContent = promptTxt;
+              composerText = item.prompt;
+              refs.input.textContent = item.prompt;
               renderChatHome();
               try {
                 refs.input.focus();
@@ -5601,7 +5162,7 @@
           }
           const dismissBtn = el('button', 'ag-prism-starter-dismiss');
           dismissBtn.type = 'button';
-          dismissBtn.title = toZhTwUi('隐藏快捷建议（可在「能力与扩展」中重新开启）');
+          dismissBtn.title = T('dismissChipsTitle');
           dismissBtn.appendChild(makeMonoSvg('x', 11.5));
           dismissBtn.addEventListener('click', () => {
             void callDaemonRpc('set-prefs', { patch: { chatPolicy: { showStarterChips: false } } });
@@ -5634,7 +5195,6 @@
       }
 
       runGuarded(() => {
-        getCurrentLang();
         ensureStyleSheet();
         ensureModeDock(slots);
         ensureChatPane(slots);
@@ -5645,22 +5205,10 @@
         lastRenderedMode = mode;
 
         if (document.documentElement) {
-          const onChatConv = Boolean(mode === 'chat' && snapshot.currentView && snapshot.currentView !== '/');
-          const domMode = mode === 'chat' ? (onChatConv ? 'chat' : 'chat-home') : 'code';
-          if (document.documentElement.getAttribute('data-ag-prism-mode') !== domMode) {
-            document.documentElement.setAttribute('data-ag-prism-mode', domMode);
-          }
-        }
-
-        if (modeJustChanged && currentCfg.motionLevel !== 'off') {
-          triggerSegSwitchMotion(mode);
+          document.documentElement.setAttribute('data-ag-prism-mode', mode);
         }
 
         if (mode === 'code') {
-          if (sidebarEnterTimer) {
-            clearTimeout(sidebarEnterTimer);
-            sidebarEnterTimer = null;
-          }
           if (modeJustChanged) {
             try { W.__agPrism?.suppressEntryMotion?.(950); } catch {}
           }
@@ -5668,23 +5216,18 @@
           const returningNodes = host.parkedNativeNodes.slice();
           restoreNativeSidebarVisibility();
           if (modeJustChanged && currentCfg.motionLevel !== 'off') {
-            if (codeReturnTimer) {
-              clearTimeout(codeReturnTimer);
-              codeReturnTimer = null;
-            }
             for (let i = 0; i < returningNodes.length; i++) {
               const n = returningNodes[i];
               if (n && n.classList) n.classList.add('ag-prism-code-returning');
             }
-            codeReturnTimer = setTimeout(() => {
-              codeReturnTimer = null;
+            setTimeout(() => {
               runGuarded(() => {
                 for (let i = 0; i < returningNodes.length; i++) {
                   const n = returningNodes[i];
                   if (n && n.classList) n.classList.remove('ag-prism-code-returning');
                 }
               });
-            }, 260);
+            }, 240);
           }
           applyCodeModeChatRowFilter();
           if (host.chatPaneEl) {
@@ -5692,16 +5235,11 @@
             host.chatPaneEl.setAttribute('data-entering', '0');
           }
         } else {
-          if (codeReturnTimer) {
-            clearTimeout(codeReturnTimer);
-            codeReturnTimer = null;
-          }
           // Chat 模式：仅柔和收起原生列表区（保留原生顶栏与底栏），平滑展开 Chat 面板
           const nextParked = [];
           for (let i = 0; i < slots.codeBodySlots.length; i++) {
             const node = slots.codeBodySlots[i];
             if (node && node.classList) {
-              node.classList.remove('ag-prism-code-returning');
               node.classList.add('ag-prism-sb-native-hidden');
               nextParked.push(node);
             }
@@ -5709,30 +5247,18 @@
           host.parkedNativeNodes = nextParked;
           if (host.chatPaneEl) {
             host.chatPaneEl.setAttribute('data-active', '1');
-            if (modeJustChanged && currentCfg.motionLevel !== 'off') {
-              host.chatPaneEl.setAttribute('data-entering', '1');
-              if (sidebarEnterTimer) clearTimeout(sidebarEnterTimer);
-              sidebarEnterTimer = setTimeout(() => {
-                sidebarEnterTimer = null;
-                runGuarded(() => {
-                  if (host.chatPaneEl) host.chatPaneEl.setAttribute('data-entering', '0');
-                });
-              }, 260);
-            } else if (!sidebarEnterTimer) {
-              host.chatPaneEl.setAttribute('data-entering', '0');
-            }
+            host.chatPaneEl.setAttribute('data-entering', modeJustChanged ? '1' : '0');
           }
           renderChatSidebarList();
         }
         if (modeJustChanged) {
-          scheduleDeferredPrismSync(300);
+          try { W.__agPrism?.sync?.(); } catch {}
         }
       });
     }
 
     function renderAll() {
       if (destroyed) return;
-      getCurrentLang();
       renderSidebar();
       renderChatHome();
       syncChatComposerChrome(true);
@@ -5768,33 +5294,28 @@
       if (!trig) return null;
       return { trig, cid: decodeURIComponent(mCid[1]) };
     };
-    const onDocModelPointerCapture = (e) => {
-      const hit = matchChatRunningModelTrigger(e);
-      if (!hit) return;
-      // Radix DropdownMenu 在 pointerdown/mousedown 阶段就会打开原生菜单，必须在捕获阶段直接拦截
+    const stopHostEvt = (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
     };
+    const onDocModelPointerCapture = (e) => {
+      const hit = matchChatRunningModelTrigger(e);
+      if (!hit) return;
+      // Radix DropdownMenu 在 pointerdown/mousedown 阶段就会打开原生菜单，必须在捕获阶段直接拦截
+      stopHostEvt(e);
+    };
     const onDocModelTriggerCapture = (e) => {
       const hit = matchChatRunningModelTrigger(e);
       if (!hit) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-      if (activePopover && activePopover.getAttribute('data-testid') === 'prism-chat-running-model-menu') {
-        closePopover();
-        return;
-      }
+      stopHostEvt(e);
       openModelMenu(hit.trig, { runningSession: true, cascadeId: hit.cid });
     };
     const onDocModelKeyCapture = (e) => {
       if (!e || (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'ArrowDown')) return;
       const hit = matchChatRunningModelTrigger(e);
       if (!hit) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      stopHostEvt(e);
       openModelMenu(hit.trig, { runningSession: true, cascadeId: hit.cid });
     };
     const onDocKeydown = (e) => {
@@ -5881,31 +5402,6 @@
         clearTimeout(canvasFadeTimer);
         canvasFadeTimer = null;
       }
-      if (segSwitchTimer) {
-        clearTimeout(segSwitchTimer);
-        segSwitchTimer = null;
-      }
-      if (sidebarEnterTimer) {
-        clearTimeout(sidebarEnterTimer);
-        sidebarEnterTimer = null;
-      }
-      if (codeReturnTimer) {
-        clearTimeout(codeReturnTimer);
-        codeReturnTimer = null;
-      }
-      if (chatHomeHibernateTimer) {
-        clearTimeout(chatHomeHibernateTimer);
-        chatHomeHibernateTimer = null;
-      }
-      if (deferredPrismSyncTimer) {
-        clearTimeout(deferredPrismSyncTimer);
-        deferredPrismSyncTimer = null;
-      }
-      if (deferredRouteTimer) {
-        clearTimeout(deferredRouteTimer);
-        deferredRouteTimer = null;
-      }
-      modeTransitionUntil = 0;
       if (composerChipTimer) {
         clearTimeout(composerChipTimer);
         composerChipTimer = null;
@@ -5943,7 +5439,6 @@
       if (destroyed) return;
       if (cfg && typeof cfg === 'object') currentCfg = { ...cfg };
       if (meta && typeof meta === 'object') currentMeta = { ...meta };
-      getCurrentLang();
       if (currentCfg.sidebarStudio !== 'on') {
         if (snapshot && snapshot.activeMode === 'chat') {
           navigateHostRoute('/');
@@ -5952,6 +5447,7 @@
         return;
       }
       activateRuntime();
+      ensureStyleSheet();
       if (!snapshot) {
         void callDaemonRpc('get-state', {});
       } else {
